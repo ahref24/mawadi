@@ -1,0 +1,230 @@
+<?php
+include 'includes/connect.php';
+//============================================================+
+// File name   : example_048.php
+// Begin       : 2009-03-20
+// Last Update : 2013-05-14
+//
+// Description : Example 048 for TCPDF class
+//               HTML tables and table headers
+//
+// Author: Nicola Asuni
+//
+// (c) Copyright:
+//               Nicola Asuni
+//               Tecnick.com LTD
+//               www.tecnick.com
+//               info@tecnick.com
+//============================================================+
+
+/**
+ * Creates an example PDF TEST document using TCPDF
+ * @package com.tecnick.tcpdf
+ * @abstract TCPDF - Example: HTML tables and table headers
+ * @author Nicola Asuni
+ * @since 2009-03-20
+ */
+$clientname = $_GET['cusname'];
+//$PgClientID = $_GET['gconid'];
+$itemsremarks = $_GET['itemname'];
+$amountitem = $_GET['itemamount'];
+date_default_timezone_set('Asia/Manila');
+$dateprint = date("d-m-Y h:i:sa");
+$datenow = date("m/d/y");
+$datenow2 = date("d/m/y");
+$adddate = date('M-d-Y', strtotime($datenow. ' + 12 days'));
+$startdate = date("Y-m-d");
+
+
+   
+// Include the main TCPDF library (search for installation path).
+require_once('tcpdf.php');
+
+// create new PDF document
+$width =254;  
+$height = 254; 
+$pageLayout = array($width, $height);
+//$pdf = new TCPDF('p', 'pt', $pageLayout, true, 'UTF-8', false);
+$pdf = new TCPDF('P', PDF_UNIT, $pageLayout, true, 'UTF-8', false);
+$pdf->setPrintHeader(false);
+$pdf->setPrintFooter(false);
+//$orientation = ($height>$width) ? 'P' : 'L';  
+//$pdf->addFormat("custom", $width, $height);  
+//$pdf->reFormat("custom", $orientation);  
+// set document information
+$pdf->SetCreator(PDF_CREATOR);
+//$pdf->SetAuthor('Nicola Asuni');
+//$pdf->SetTitle('TCPDF Example 048');
+///$pdf->SetSubject('TCPDF Tutorial');
+//$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
+
+// set default header data
+//$pdf->SetHeaderData(PDF_HEADER_LOGO, PDF_HEADER_LOGO_WIDTH, PDF_HEADER_TITLE.' 048', PDF_HEADER_STRING);
+
+// set header and footer fonts
+$pdf->setHeaderFont(Array(PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN));
+$pdf->setFooterFont(Array(PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA));
+
+// set default monospaced font
+$pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
+
+// set margins
+$pdf->SetMargins(PDF_MARGIN_LEFT, PDF_MARGIN_TOP, PDF_MARGIN_RIGHT);
+$pdf->SetHeaderMargin(PDF_MARGIN_HEADER);
+$pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
+
+// set auto page breaks
+$pdf->SetAutoPageBreak(FALSE, PDF_MARGIN_BOTTOM);
+
+// set image scale factor
+$pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
+
+
+// set some language-dependent strings (optional)
+if (@file_exists(dirname(__FILE__).'/lang/eng.php')) {
+	require_once(dirname(__FILE__).'/lang/eng.php');
+	$pdf->setLanguageArray($l);
+}
+
+// ---------------------------------------------------------
+
+// set font
+$pdf->SetFont('helvetica', 'B', 20);
+
+// add a page
+$pdf->AddPage();
+
+$pdf->SetFont('helvetica', '', 8);
+
+
+// Table with rowspans and THEAD
+$tbl = <<<EOD
+<table  cellpadding="2" cellspacing="2">
+<thead>
+
+</thead>
+<tbody>
+<tr>
+   <td style="white-space: normal; width:90px;">ACCOUNT NO.</td>
+   <td style="white-space: normal; width:100px;"></td>
+   <td></td>
+   <td></td>
+   <td></td>
+   <td>$datenow2</td>
+</tr>
+<tr>
+   <td>NAME</td>
+   <td style="white-space: normal; width:100px;">$clientname</td>
+   <td></td>
+   <td></td>
+   <td></td>
+   <td></td>
+   <td></td>
+</tr>
+<tr>
+   <td>ADDRESS</td>
+   <td></td>
+   <td></td>
+   <td></td>
+   <td></td>
+   <td></td>
+   <td></td>
+</tr>  
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+   <td style="font-size: 7.1px;">PAYMENT BREAKDOWN</td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;">AMOUNT DUE</td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+</tr>
+<tr>
+   <td style="font-size: 7.1px;">CURRENT</td>
+   <td style="font-size: 7.1px;">Php #</td>
+   <td style="font-size: 7.1px;">W.TAX</td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+</tr>  
+<tr>
+   <td style="font-size: 7.1px;">Others/ITEM</td>
+   <td style="font-size: 7.1px;">$itemsremarks</td>
+   <td style="font-size: 7.1px;">AMOUNT ENTERED</td>
+   <td style="font-size: 7.1px;">Php </td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+</tr> 
+<tr>
+   <td style="font-size: 7.1px;">PENALTY</td>
+   <td style="font-size: 7.1px;">#</td>
+   <td style="font-size: 7.1px;">AMOUNT PAID</td>
+   <td style="font-size: 7.1px;">#</td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+</tr> 
+<tr>
+   <td style="font-size: 7.1px;">BAL SC/NR</td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;">CHANGE</td>
+   <td style="font-size: 7.1px;">#</td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+</tr>  
+<tr>
+   <td style="font-size: 7.1px;">-----------------------</td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+</tr>
+<tr>
+   <td style="font-size: 9.1px;">TOTAL:</td>
+   <td style="font-size: 9.1px;">Php $amountitem</td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+</tr>  
+<tr>
+   <td style="font-size: 9.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="white-space: normal; width:300px;">Received By: ______________</td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+</tr>   
+</tbody>
+</table>
+EOD;
+    
+$pdf->writeHTML($tbl, true, false, false, false, '');
+
+
+// -----------------------------------------------------------------------------
+    
+//Close and output PDF document
+$pdf->Output('RECEIPT.pdf', 'I');
+    
+//============================================================+
+// END OF FILE
+//============================================================+
+  
+?>
