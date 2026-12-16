@@ -38,6 +38,29 @@ if(isset($_GET['actionf'])== 'updateprice'){
 
   exit();
 }
+
+if(isset($_GET['action'])== 'insert1'){
+  $pMatCode          = mysqli_real_escape_string($con,$_GET['mcode']);
+  $pMatAmount          = mysqli_real_escape_string($con,$_GET['mamount']);
+  $pMatName          = mysqli_real_escape_string($con,$_GET['mname']);
+  date_default_timezone_set('Asia/Manila');
+  $dateprint = date("d-m-Y h:i:sa");
+  $dateOR = date("m-d-Y");
+
+  
+    $prevQuery = "SELECT mat_code, mat_name FROM `matss` WHERE `isshow` = 'Y' && mat_code='{$pMatCode}'";
+    $prevResult = $con->query($prevQuery);
+    if($prevResult->num_rows > 0){
+        echo "ACCOUNT NUMBER ALREADY EXIST";
+    }else{
+      $InsertConsumer = "INSERT INTO `matss` SET `mat_code` = '{$pMatCode}', `mat_name` = '{$pMatName}', `mat_amount` = '{$pMatAmount}', `isshow` = 'Y'";
+      $qInsertConsumer = $con->query($InsertConsumer);
+      if($qInsertConsumer == TRUE){
+          echo "Success!";
+      }
+    }
+  exit();
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -101,7 +124,26 @@ if(isset($_GET['actionf'])== 'updateprice'){
             }
         })
       }
-      
+      function insertme(){
+        var matCode = $("#matcode").val();
+        var matAmount = $("#matamount").val();
+        var matName = $("#matname").val();
+        var url = "<?php echo $_SERVER['PHP_SELF'];?>?action=insert1&mcode="+matCode+"&mamount="+matAmount+"&mname="+matName;
+        if(matAmount == "" || matName == "" || matCode == ""){
+                alert("Please fill-up empty fields!");
+        }else{
+          $.ajax
+          ({
+              type : 'GET',
+              url  : url,
+              success : function(res)
+              {
+                  alert(res);
+                  location.reload();
+              }
+          })
+        }
+      }
     </script>
   </head>
 
@@ -192,12 +234,12 @@ if(isset($_GET['actionf'])== 'updateprice'){
               </div>
             </div>
 
-            <!-- form -
-            <div class="row">
+            <div class="clearfix"></div>
+
               <div class="col-md-12 col-sm-12 col-xs-12">
                 <div class="x_panel">
                   <div class="x_title">
-                    <h2>Consumer's Form <small></small></h2>
+                    <h2>Add Materials<small></small></h2>
                     <ul class="nav navbar-right panel_toolbox">
                       <li><a class="collapse-link"><i class="fa fa-chevron-up"></i></a>
                       </li>
@@ -216,51 +258,66 @@ if(isset($_GET['actionf'])== 'updateprice'){
                     <div class="clearfix"></div>
                   </div>
                   <div class="x_content">
+                      <form class="form-horizontal form-label-left" novalidate>
+                              <span class="section"></span>
 
-                    <form class="form-horizontal form-label-left" novalidate>
-                      <span class="section">Personal Info</span>
+                              <div class="item form-group">
+                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="number">Material's Code <span class="required">*</span>
+                                </label>
 
-                      <div class="item form-group">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12" for="number">Meter Reader ID <span class="required">*</span>
-                        </label>
-                        <div class="col-md-6 col-sm-6 col-xs-12">
-                          <input type="text" id="cid" name="cid" required="required" data-validate-minmax="10,100" class="form-control col-md-7 col-xs-12">
-                        </div>
-                      </div>
-                      <div class="item form-group">
-                          <label class="control-label col-md-3 col-sm-3 col-xs-12" for="number">Name <span class="required">*</span>
-                          </label>
-                          <div class="col-md-6 col-sm-6 col-xs-12">
-                            <input type="text" id="mname" name="mname" required="required" data-validate-minmax="10,100" class="form-control col-md-7 col-xs-12">
-                          </div>
-                        </div>
-                      <div class="item form-group">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12" for="name">Mobile App Username <span class="required">*</span>
-                        </label>
-                        <div class="col-md-6 col-sm-6 col-xs-12">
-                          <input id="mauname" class="form-control col-md-7 col-xs-12" data-validate-length-range="6" data-validate-words="2" name="mauname" placeholder="both name(s) e.g Jon Doe" required="required" type="text">
-                        </div>
-                      </div>
-                      <div class="item form-group">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12" for="email">Mobile App Password <span class="required">*</span>
-                        </label>
-                        <div class="col-md-6 col-sm-6 col-xs-12">
-                          <input type="password" id="maupass" name="maupass" required="maupass" class="form-control col-md-7 col-xs-12">
-                        </div>
-                      </div>
+                                <div class="col-md-6 col-sm-6 col-xs-12 form-group has-feedback">
+                              
+                                  <?php
+                                    $SelectLatestID = mysqli_query($con, "SELECT mat_code FROM matss ORDER BY mat_code DESC");
+                                    $rowID = mysqli_fetch_array($SelectLatestID);
+                                    
+                                      $matCode = $rowID['mat_code'];
+                                     $heythisislastnumber = substr($matCode, -3, 3);
+                                     $heythisislastletter = substr($matCode, 0, -3);
+                                     $latestMatCode = $heythisislastnumber+"1";
+                                      date_default_timezone_set('Asia/Manila');
+                                      $date = date("Y-m");
+                                      // $realID = $newLatestID;
+                                      echo"
+                                      <input type=text id=matcode name=matcode required=required data-validate-minmax=10,100 class=form-control col-md-7 col-xs-12 value=".$heythisislastletter."0".$latestMatCode." disabled >
+                                      ";
+                                    
+                                  ?>
+                                
+                                </div>
+
+                              </div>
+                              <div class="item form-group">
+                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="number">Material's Name<span class="required">*</span>
+                                </label>
+                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                  <input type="text" id="matname" name="matname" required="required" class="form-control col-md-7 col-xs-12">
+                                </div>
+                              </div>
+                              <div class="item form-group">
+                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="number">Material's Amount<span class="required">*</span>
+                                </label>
+                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                  <input type="text" id="matamount" name="matamount" required="required" data-validate-minmax="10,100" class="form-control col-md-7 col-xs-12">
+                                </div>
+                              </div>
+                              <br>
+                                <div class=form-group>
+                                  <div class=col-md-6 col-md-offset-3>
+                                    <button type=submit class=btn btn-primary>Cancel</button>
+                                    <input id=send type=button class=btn btn-success onclick=insertme() value=Submit>
+                                  </div>
+
+                        </form>
+                          
+                          <div class="container">
+                          
                       
-                      <div class="ln_solid"></div>
-                      <div class="form-group">
-                        <div class="col-md-6 col-md-offset-3">
-                          <button type="submit" class="btn btn-primary">Cancel</button>
-                          <button id="send" type="submit" class="btn btn-success" onclick="insertme()">Submit</button>
-                        </div>
-                      </div>
-                    </form>
+                    </div>
+
                   </div>
                 </div>
-              </div>
-            </div> -->
+              </div><!-- extra materials list -->
 
             <div class="clearfix"></div>
 
@@ -291,6 +348,7 @@ if(isset($_GET['actionf'])== 'updateprice'){
                       <thead>
                         <tr>
                           <th>Material's Name</th>
+                          <th>Material's Code</th>
                           <th>Amount</th>
                           <th>Action</th>
                         </tr>
@@ -305,6 +363,7 @@ if(isset($_GET['actionf'])== 'updateprice'){
                             while($row = mysqli_fetch_array($qMeter)){ 
                               $mid = $row['id'];
                               $data ="<tr align=center><td>".$row['mat_name']."</td>";				
+                              $data.="<td>".$row['mat_code']."</td>";		
                               $data.="<td>".$row['mat_amount']."</td>";		
                               $data.="<td><button type=button class=btn btn-info btn-lg data-toggle=modal data-target=#myModal onclick=edprice(".$mid.")>Edit Price</button></tr>
                               ";

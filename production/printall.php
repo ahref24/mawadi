@@ -25,6 +25,7 @@ include 'includes/connect.php';
  * @since 2009-03-20
  */
 
+
 date_default_timezone_set('Asia/Manila');
 $dateprint = date("d-m-Y h:i:sa");
 $datenow = date("m/d/y");
@@ -45,6 +46,7 @@ $SelectTransaction = "SELECT prev_reading_date,
                              due_date,
                              insbal,
                              mawadi_transaction.consumer_id as ctranID,
+                             mawadi_transaction.extra_mat as exmats,
                              mawadi_consumer_info.consumer_name as cname,
                              mawadi_consumer_info.consumer_type as ctype2,
                              mawadi_consumer_info.consumer_location as cloc,
@@ -71,19 +73,23 @@ while($row = mysqli_fetch_array($qSelectTransaction)){
    $pLatestRead = $row['consumer_new_reading'];
    $newLatestDate = date("d-M-y", strtotime($pLatestReadDate));
    $newLatestDate2 = date("Y-m-d", strtotime($pLatestReadDate2));
-   $pGetConsum = $row['consume']; 
-   $pRates = $row['rates']; 
-   $pIsDiscount = $row['scdiscount']; 
-   $pIsFTDis = $row['ftdiscount']; 
-   $pInsBal = $row['insbal']; 
-   $Parrears = $row['arrears'];    
+   $pGetConsum = (int)$row['consume']; 
+   $pRates = number_format((float)$row['rates'], 2, '.', ''); 
+   $pIsDiscount = number_format((float)$row['scdiscount'], 2, '.', ''); 
+   $pIsFTDis = number_format((float)$row['ftdiscount'], 2, '.', ''); 
+   $pInsBal = number_format((float)$row['insbal'], 2, '.', ''); 
+   $Parrears = number_format((float)$row['arrears'], 2, '.', '');    
    $PDueDate = $row['due_date']; 
+   $pExMats = number_format((float)$row['exmats'], 2, '.', ''); 
    $next5WD = date("F/d/Y", strtotime($PDueDate));
    $pTotalamountDue1 = $pRates - $pIsDiscount;
-   $pTotalamountDue = $pTotalamountDue1 - $pIsFTDis + $Parrears + $pInsBal;
+   $pTotalamountDues = $pTotalamountDue1 - $pIsFTDis + $Parrears + $pInsBal + $pExMats;
+   $pTotalamountDue = number_format((float)$pTotalamountDues, 2, '.', '');
    $pTotalamountDue2 = $pTotalamountDue1 - $pIsFTDis;
-   $penalty = $pTotalamountDue2*'.10';
-   $tamountdueafterduedate = $penalty + $pTotalamountDue;
+   $penaltyss = number_format((float)$pRates, 2, '.', '')*'.10';
+   $penalty = number_format((float)$penaltyss, 2, '.', '');
+   $tamountdueafterduedatesss = $penalty + $pTotalamountDue;
+   $tamountdueafterduedate = number_format((float)$tamountdueafterduedatesss, 2, '.', '');
 
    $UpdateArrNewTransaction = "UPDATE mawadi_transaction
                             SET arrears = '{$tamountdueafterduedate}'
@@ -179,6 +185,10 @@ $tbl .= <<<EOD
  <td width="150" align="center">$pInsBal</td>
  </tr>
  <tr>
+ <td width="150" align="right">Extra Materials</td>
+ <td width="150" align="center">$pExMats</td>
+ </tr>
+ <tr>
  <td width="150" align="right">ARREARS</td>
  <td width="150" align="center">$Parrears</td>
  </tr>
@@ -200,28 +210,28 @@ $tbl .= <<<EOD
 <tr>
 <td><br> </td>
 </tr>
-<tr style="font-size:1.1em">
+<tr style="font-size:1em">
     <td><br>* A PENALTY CHARGE will be added to your current bill if</td>
 </tr>
-<tr style="font-size:1.1em">
+<tr style="font-size:1em">
     <td>payment is received after the due Dates.</td>
 </tr>
-<tr style="font-size:1.1em">
+<tr style="font-size:1em">
     <td>* MAWADI reserves the right to discontinue service in case the</td>
 </tr>
-<tr style="font-size:1.1em">
+<tr style="font-size:1em">
     <td>Customer is in arrears in the payment of bills for two(2)</td>
 </tr>
-<tr style="font-size:1.1em">
+<tr style="font-size:1em">
     <td>cummulative months.</td>
 </tr>
-<tr style="font-size:1.1em">
+<tr style="font-size:1em">
     <td>*For your billing inquiries and other concerns, you can come to</td>
 </tr>
-<tr style="font-size:1.1em">
+<tr style="font-size:1em">
     <td>our business office</td>
 </tr>
-<tr style="font-size:1.1em;color:red">
+<tr style="font-size:1em;color:red">
     <td><u>Paki dala po ang ating bill. Sa tuwing tayo po ay mag babayad</u></td>
 </tr>
 <tr>
@@ -242,7 +252,7 @@ $newLatestDate4 = date("d-m-Y", strtotime($pLatestReadDate2));
 require_once('tcpdf.php');
 
 // create new PDF document
-$width =216;  
+$width =226;  
 $height = 356; 
 $pageLayout = array($width, $height);
 // create new PDF document

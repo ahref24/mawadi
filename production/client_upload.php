@@ -65,6 +65,8 @@ if (!empty($_FILES['file']['name'])) {
                     $data['i'] = $row[8];
                     if($data['a'] == '1'){
                         $Ctype = "Residential";
+                    }elseif ($data['a'] == '3') {
+                        $Ctype = "Government";
                     }else{$Ctype = "Commercial";}
                     if($data['g'] == 'Y'){
                         $newC = "N";

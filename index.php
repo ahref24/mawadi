@@ -1,6 +1,6 @@
 <?php
 
-header("Location: http://localhost/mawadi/production/");
+header("Location: production/");
 die();
 
 ?>

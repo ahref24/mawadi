@@ -18,7 +18,7 @@ header('location:index.php');
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Transaction | Mawadi</title>
+    <title>Reports | Mawadi</title>
 
     <!-- Bootstrap -->
     <link href="../vendors/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -42,15 +42,15 @@ header('location:index.php');
             //alert("test");
             var jExSelect =  $("select[id=extype]").val();
             var jFromDate =  $("#fromdate").val();
-            var url = "transaction_report_cash.php?actions=report&afd="+jFromDate;
+            var jToDate =  $("#todate").val();
+            var url = "transaction_report_cash.php?actions=report&afd="+jFromDate+"&atd="+jToDate;
  
             window.location.replace(url);
-
-        }      
+        }    
     </script>
   </head>
 
-  <body class="nav-md" onload=loadbody()>
+  <body class="nav-md">
     <div class="container body">
       <div class="main_container">
         <div class="col-md-3 left_col">
@@ -64,27 +64,9 @@ header('location:index.php');
             <br />
 
             <!-- sidebar menu -->
-            <div id="sidebar-menu" class="main_menu_side hidden-print main_menu">
-              <div class="menu_section">
-                <h3>General</h3>
-                <ul class="nav side-menu">
-                  <li><a><i class="fa fa-home"></i> Home <span class="fa fa-chevron-down"></span></a>
-                    <ul class="nav child_menu">
-                      <li><a href="othersegment.php">OTHER DEFERRED CREDITS</a></li>
-                      <li><a href="srindex.php">BILLING</a></li>
-                      <li><a href="show_disccash.php">RE-CONNECTION</a></li>
-                      <li><a href="client_history.php">CLIENT HISTORY</a></li>
-                    </ul>
-                  </li>
-                  <li><a><i class="fa fa-bar-chart"></i>Reports<span class="fa fa-chevron-down"></span></a>
-                    <ul class="nav child_menu">
-                      <li><a href="transaction_report_cash.php">Collection Summary</a></li>
-                    </ul>
-                  </li>
-                  
-                </ul>
-              </div>
-            </div>
+            <?php
+              include 'menucashier.php';
+            ?>
             <!-- /sidebar menu -->
 
             <!-- /menu footer buttons 
@@ -156,10 +138,11 @@ header('location:index.php');
             </div>
 
 
+
             <div class="col-md-12 col-sm-12 col-xs-12">
                 <div class="x_panel">
                   <div class="x_title">
-                    <h2>Select Date<small></small></h2>
+                    <h2>Selections<small></small></h2>
                     <ul class="nav navbar-right panel_toolbox">
                       <li><a class="collapse-link"><i class="fa fa-chevron-up"></i></a>
                       </li>
@@ -180,9 +163,24 @@ header('location:index.php');
                   <div class="x_content">
                     <form  method=get>
                         <div class="item form-group">
-                                <label class="control-label col-md-1 col-sm-1" for="cnum"></label>
+                            <div class="col-md-2 col-sm-1 col-xs-1">
+                             <!--   <select class="select2_single form-control" tabindex="-1" id=extype>
+                                    <option>SELECT</option>
+                                    <option value = "1">By CONSUMER</option>
+                                    <option value = "2">By Date</option>
+                                </select> -->
+                            </div>
+                        </div>
+                        <div class="item form-group">
+                                <label class="control-label col-md-1 col-sm-1" for="cnum">FROM</label>
                             <div class="col-md-2 col-sm-3 col-xs-12">                           
                                 <input type="date" id="fromdate" name="fromdate" data-validate-linked="email" required="required" class="form-control col-md-5 col-xs-12">
+                            </div>
+                        </div>
+                        <div class="item form-group">
+                                <label class="control-label col-md-1 col-sm-1" for="cnum">TO</label>
+                            <div class="col-md-2 col-sm-3 col-xs-12">                           
+                                <input type="date" id="todate" name="todate" data-validate-linked="email" required="required" class="form-control col-md-5 col-xs-12">
                             </div>
                         </div>
                         <div class="item form-group">
@@ -222,29 +220,32 @@ header('location:index.php');
                     <div class="clearfix"></div>
                   </div>
                   <div class="x_content">
-                    <form  method=get>
+                   <form  method=get>
                     <table id="datatable-buttons" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0" width="100%">
                     <thead><tr>
                     <th>Consumer's ID</th>
                     <th>Name</th>
                     <th>Transaction</th>
                     <th>Accounts Receivable Payment</th>
+                    <th>Initial Balance</th>
                     <th>Other Receivable</th>
                     <th>Other Deffered Credits</th>
                     <th>Other Business Income</th>
                     <th>Penalty</th>
                     <th>Payment Date</th>
-                    </tr></thead><tbody>
+                    </tr></thead>
+                    <tbody>
                     <?php
                     //Print
                     if(isset($_GET['actions'])== 'report'){
-                        $pFromDate          = mysqli_real_escape_string($con,$_GET['afd']);
+                        $pFromDate          = $_GET['afd'];
+                        $pToDate          = $_GET['atd'];
                         date_default_timezone_set('Asia/Manila');
                         $dateprint = date("d-m-Y h:i:sa");
                         $dateOR = date("m-d-Y");
 
-                        $newFDate = date("Y-m-d", strtotime($pFromDate));
-                        $newTDate = date("d-m-Y", strtotime($pFromDate));
+                        $newFDate = date("d-m-Y", strtotime($pFromDate));
+                        $newTDate = date("d-m-Y", strtotime($pToDate));
                         $ifromdate = new DateTime($pFromDate);
                         date_default_timezone_set('Asia/Manila');
                         $dateprint = date("d-m-Y h:i:sa");
@@ -257,6 +258,8 @@ header('location:index.php');
                                                     payment_status,
                                                     billing_month,
                                                     mawadi_transaction.penalty as npenlty,
+                                                    mawadi_transaction.scdiscount as sdis,
+                                                    mawadi_transaction.ftdiscount as fdis,
                                                     mawadi_transaction.insbal as cinsbal,
                                                     date_inserted as date_payed,
                                                     mawadi_consumer_info.consumer_name as cname,
@@ -266,19 +269,24 @@ header('location:index.php');
                                             ON mawadi_consumer_info.consumer_id = cash_collection.client_id
                                             INNER JOIN mawadi_transaction
                                             ON mawadi_transaction.id = cash_collection.transaction_id and mawadi_transaction.tran_show='P'
-                                            WHERE exportme = 'Y' && date_inserted = '{$newTDate}' && payment_status in ('AR','OR','ODC','OBS')";
+                                            WHERE exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') && payment_status in ('AR','OR','OBS')";
                         $qGetCollection = $con->query($GetCollection);
 
                         while($row = mysqli_fetch_array($qGetCollection)){
-
+                            $pIsDiscount = number_format((float)$row['sdis'], 2, '.', ''); 
+                            $pRates = number_format((float)$row['totalrate'], 2, '.', ''); 
+                            $pIsFTDis = number_format((float)$row['fdis'], 2, '.', ''); 
+                            $freshRateSR = $pRates - $pIsDiscount;
+                            $freshRateFinal = $freshRateSR - $pIsFTDis;
                             $CheckingStatus = $row['payment_status'];
                             if ($CheckingStatus == 'AR') {
                               $data ="<tr>";
                               $data.="<td>".$row['client_id']."</td>";
                               $data.="<td>".$row['cname']."</td>";
-                              $data.="<td>".$row['billing_month']."</td>";
-                              $data.="<td>".$row['totalrate']."</td>";
+                              $data.="<td>Billing-".$row['billing_month']."</td>";
+                              $data.="<td>".$freshRateFinal."</td>";
                               $data.="<td>".$row['cinsbal']."</td>";
+                              $data.="<td></td>";
                               $data.="<td></td>";
                               $data.="<td></td>";
                               $data.="<td>".$row['npenlty']."</td>";
@@ -295,37 +303,21 @@ header('location:index.php');
                               $data.="<td></td>";
                               $data.="<td></td>";
                               $data.="<td></td>";
-                              $data.="<td>".$row['date_payed']."</td>";
-                              $data.="</tr>";
-                              echo $data;
-                            }elseif ($CheckingStatus == 'ODC') {
-                              $data ="<tr>";
-                              $data.="<td>".$row['client_id']."</td>";
-                              $data.="<td>".$row['cname']."</td>";
-                              $data.="<td></td>";
-                              $data.="<td></td>";
-                              $data.="<td></td>";
-                              $data.="<td>".$row['amount_r']."</td>";
-                              $data.="<td></td>";
                               $data.="<td></td>";
                               $data.="<td>".$row['date_payed']."</td>";
                               $data.="</tr>";
                               echo $data;
                             }
-                            
-
-
-
                         }
 
                          $GetCollection = "SELECT client_name,
                                                 amount_r,
-                                                mat_name,
                                                 transaction_id,
                                                 payment_status,
+                                                mat_name,
                                                 date_inserted as date_payed
                                         FROM cash_collection
-                                        WHERE  exportme = 'Y' && date_inserted = '{$newTDate}' && payment_status = 'OBS'";
+                                        WHERE  exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') && payment_status = 'OBS'";
                         $qGetCollection = $con->query($GetCollection);
 
                         while($row2 = mysqli_fetch_array($qGetCollection)){
@@ -334,6 +326,7 @@ header('location:index.php');
                         $data.="<td></td>";
                         $data.="<td>".$row2['client_name']."</td>";
                         $data.="<td>".$row2['mat_name']."</td>";
+                        $data.="<td></td>";
                         $data.="<td></td>";
                         $data.="<td>".$row2['amount_r']."</td>";
                         $data.="<td></td>";
@@ -344,6 +337,7 @@ header('location:index.php');
                         echo $data;
                         }
 
+
                         $GetReconnection = "SELECT client_name,
                                                 amount_r,
                                                 mat_name,
@@ -352,7 +346,7 @@ header('location:index.php');
                                                 client_id,
                                                 date_inserted as date_payed
                                         FROM cash_collection
-                                        WHERE  exportme = 'Y' && date_inserted = '{$newTDate}' && payment_status = 'OBI'";
+                                        WHERE  exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') && payment_status = 'OBI'";
                         $qGetReconnection = $con->query($GetReconnection);
                         while($row3 = mysqli_fetch_array($qGetReconnection)){
 
@@ -363,6 +357,7 @@ header('location:index.php');
                         $data.="<td></td>";
                         $data.="<td></td>";
                         $data.="<td></td>";
+                        $data.="<td></td>";
                         $data.="<td>".$row3['amount_r']."</td>";
                         $data.="<td></td>";
                         $data.="<td>".$row3['date_payed']."</td>";
@@ -370,8 +365,166 @@ header('location:index.php');
                         echo $data;
                         }
 
-                        
+                        $GetReconnection = "SELECT client_name,
+                                                amount_r,
+                                                mat_name,
+                                                transaction_id,
+                                                payment_status,
+                                                client_id,
+                                                date_inserted as date_payed,
+                                                mawadi_consumer_info.consumer_name as cname
+                                        FROM cash_collection
+                                        INNER JOIN mawadi_consumer_info
+                                            ON mawadi_consumer_info.consumer_id = cash_collection.client_id
+                                        WHERE  exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') && payment_status = 'ODC'";
+                        $qGetReconnection = $con->query($GetReconnection);
+                        while($row4 = mysqli_fetch_array($qGetReconnection)){
 
+                          $data ="<tr>";
+                          $data.="<td>".$row4['client_id']."</td>";
+                          $data.="<td>".$row4['cname']."</td>";
+                          $data.="<td>Materials</td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td>".$row4['amount_r']."</td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td>".$row4['date_payed']."</td>";
+                          $data.="</tr>";
+                          echo $data;
+                        }
+
+                        $GetCollection0 = "SELECT client_id,
+                                                SUM(amount_r) as totalCount,
+                                                transaction_id,
+                                                payment_status,
+                                                billing_month,
+                                                SUM(mawadi_transaction.penalty) as npenlty,
+                                                SUM(mawadi_transaction.insbal) as cinsbal,
+                                                SUM(mawadi_transaction.scdiscount) as sdis,
+                                                SUM(mawadi_transaction.ftdiscount) as fdis,
+                                                date_inserted as date_payed,
+                                                mawadi_consumer_info.consumer_name as cname,
+                                                SUM(mawadi_transaction.rates) as totalrate
+                                        FROM cash_collection
+                                        INNER JOIN mawadi_consumer_info
+                                        ON mawadi_consumer_info.consumer_id = cash_collection.client_id
+                                        INNER JOIN mawadi_transaction
+                                        ON mawadi_transaction.id = cash_collection.transaction_id and mawadi_transaction.tran_show='P'
+                                        WHERE exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') && payment_status in ('AR','OR','OBS')";
+                        $qGetCollection0 = $con->query($GetCollection0);
+
+                        while($row = mysqli_fetch_array($qGetCollection0)){
+                          $pIsDiscount = number_format((float)$row['sdis'], 2, '.', ''); 
+                          $pRates = number_format((float)$row['totalrate'], 2, '.', ''); 
+                          $pIsFTDis = number_format((float)$row['fdis'], 2, '.', ''); 
+                          $freshRateSR = $pRates - $pIsDiscount;
+                          $freshRateFinal = $freshRateSR - $pIsFTDis;
+                          $CheckingStatus = $row['payment_status'];
+                            if ($CheckingStatus == 'AR') {
+                              $data ="<tr>";
+                              $data.="<td><b>AR Total:</td>";
+                              $data.="<td></td>";
+                              $data.="<td></td>";
+                              $data.="<td><b>".$freshRateFinal."</td>";
+                              $data.="<td><b>".$row['cinsbal']."</td>";
+                              $data.="<td></td>";
+                              $data.="<td></td>";
+                              $data.="<td></td>";
+                              $data.="<td><b>".$row['npenlty']."</td>";
+                              $data.="<td></td>";
+                              $data.="</tr>";
+                              echo $data;
+                            }
+                        }
+
+                        
+                        $GetCollection1 = "SELECT client_name,
+                                                SUM(amount_r) as totalCount,
+                                                transaction_id,
+                                                payment_status,
+                                                mat_name,
+                                                date_inserted as date_payed
+                                        FROM cash_collection
+                                        WHERE  exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') && payment_status = 'OBS'";
+                        $qGetCollection1 = $con->query($GetCollection1);
+
+                        while($row2 = mysqli_fetch_array($qGetCollection1)){
+
+                        $data ="<tr>";
+                        $data.="<td><b>OR Total:</td>";
+                        $data.="<td></td>";
+                        $data.="<td></td>";
+                        $data.="<td></td>";
+                        $data.="<td></td>";
+                        $data.="<td><b>".$row2['totalCount']."</td>";
+                        $data.="<td></td>";
+                        $data.="<td></td>";
+                        $data.="<td></td>";
+                        $data.="<td></td>";
+                        $data.="</tr>";
+                        echo $data;
+                        }
+
+                        $GetReconnection2 = "SELECT client_name,
+                                                SUM(amount_r) as totalCount,
+                                                mat_name,
+                                                transaction_id,
+                                                payment_status,
+                                                client_id,
+                                                date_inserted as date_payed,
+                                                mawadi_consumer_info.consumer_name as cname
+                                        FROM cash_collection
+                                        INNER JOIN mawadi_consumer_info
+                                            ON mawadi_consumer_info.consumer_id = cash_collection.client_id
+                                        WHERE  exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') && payment_status = 'ODC'";
+                        $qGetReconnection2 = $con->query($GetReconnection2);
+                        while($row4 = mysqli_fetch_array($qGetReconnection2)){
+
+                          $data ="<tr>";
+                          $data.="<td><b>ODC Total:</td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td><b>".$row4['totalCount']."</td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="</tr>";
+                          echo $data;
+                        }
+                        // echo $data;
+
+
+                        $GetReconnection = "SELECT client_name,
+                                                SUM(amount_r) as totalCount,
+                                                mat_name,
+                                                transaction_id,
+                                                payment_status,
+                                                client_id,
+                                                date_inserted as date_payed
+                                        FROM cash_collection
+                                        WHERE  exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') && payment_status = 'OBI'";
+                        $qGetReconnection = $con->query($GetReconnection);
+                        while($row3 = mysqli_fetch_array($qGetReconnection)){
+
+                        $data ="<tr>";
+                        $data.="<td><b>OBI Total:</td>";
+                        $data.="<td></td>";
+                        $data.="<td></td>";
+                        $data.="<td></td>";
+                        $data.="<td></td>";
+                        $data.="<td></td>";
+                        $data.="<td></td>";
+                        $data.="<td><b>".$row3['totalCount']."</td>";
+                        $data.="<td></td>";
+                        $data.="<td></td>";
+                        $data.="</tr>";
+                        echo $data;
+                        }
                     }
                     ?>
                    <tbody>
@@ -384,7 +537,7 @@ header('location:index.php');
             </div>
           </div>
         </div>
-        <!-- /page content -->
+        <!--- page content -->
 
         <!-- footer content -->
         <footer>
@@ -423,9 +576,9 @@ header('location:index.php');
     <script src="../vendors/jszip/dist/jszip.min.js"></script>
     <script src="../vendors/pdfmake/build/pdfmake.min.js"></script>
     <script src="../vendors/pdfmake/build/vfs_fonts.js"></script>
-
     <!-- Custom Theme Scripts -->
     <script src="../build/js/custom.min.js"></script>
+    <script src="../build/js/sum().js"></script>
 
   </body>
 </html>

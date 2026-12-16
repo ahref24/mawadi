@@ -238,10 +238,10 @@ header('location:index.php');
                         while($row = mysqli_fetch_array($qGetCollection)){
 
                           $pGetConsum = $row['consume']; 
-                          $pRates = $row['rates']; 
-                          $pIsDiscount = $row['scdiscount']; 
-                          $pIsFTDis = $row['ftdiscount']; 
-                          $Parrears = $row['arrears']; 
+                          $pRates = (float)$row['rates']; 
+                          $pIsDiscount = (float)$row['scdiscount']; 
+                          $pIsFTDis = (float)$row['ftdiscount']; 
+                          $Parrears = (float)$row['arrears']; 
                           $pTotalamountDue1 = $pRates - $pIsDiscount;
                           $pTotalamountDue = $pTotalamountDue1 - $pIsFTDis + $Parrears;
                           $pTotalamountDue2 = $pTotalamountDue1 - $pIsFTDis;
@@ -302,92 +302,7 @@ header('location:index.php');
 
                     }
 
-/////////////////////////////////PER DATE///////////////////////////////
 
-                    if(isset($_GET['actions2'])== 'report2'){
-                        $pFromDate          = mysqli_real_escape_string($con,$_GET['afd']);
-                        $pToDate     = mysqli_real_escape_string($con,$_GET['btd']);
-                        date_default_timezone_set('Asia/Manila');
-                        $dateprint = date("d-m-Y h:i:sa");
-                        $dateOR = date("m-d-Y");
-                        $newFDate = date("d-m-Y", strtotime($pFromDate));
-                        $newTDate = date("d-m-Y", strtotime($pToDate));
-                        
-                        $GetCollection = "SELECT *,
-                                                mawadi_consumer_info.consumer_name as cname
-                                          FROM mawadi_transaction
-                                          INNER JOIN mawadi_consumer_info
-                                          ON mawadi_consumer_info.consumer_id = mawadi_transaction.consumer_id
-                                          WHERE ar = 'Y' && STR_TO_DATE(new_reading_date,'%d-%m-%Y')<=STR_TO_DATE('{$newTDate}','%d-%m-%Y')";
-                        $qGetCollection = $con->query($GetCollection);
-
-                        while($row = mysqli_fetch_array($qGetCollection)){
-
-                          $pGetConsum = $row['consume']; 
-                          $pRates = $row['rates']; 
-                          $pIsDiscount = $row['scdiscount']; 
-                          $pIsFTDis = $row['ftdiscount']; 
-                          $Parrears = $row['arrears']; 
-                          $pTotalamountDue1 = $pRates - $pIsDiscount;
-                          $pTotalamountDue = $pTotalamountDue1 - $pIsFTDis + $Parrears;
-                          $pTotalamountDue2 = $pTotalamountDue1 - $pIsFTDis;
-                          $penalty = $pTotalamountDue2*'.10';
-                          $tamountdueafterduedate = $penalty + $pTotalamountDue;
-
-
-                            $data ="<tr>";
-                            $data.="<td>".$row['consumer_id']."</td>";
-                            $data.="<td>".$row['cname']."</td>";
-                            $data.="<td>ACCOUNT RECEIVABLE</td>";
-                            $data.="<td>".$pTotalamountDue."</td>";
-                            $data.="<td>".$tamountdueafterduedate."</td>";
-                            $data.="<td>".$row['new_reading_date']."</td>";
-                            $data.="</tr>";
-                            echo $data;
-                        } 
-                        $GetORNow = "SELECT other_receivables.*,
-                                            mawadi_consumer_info.consumer_name as cnameor
-                                     FROM other_receivables
-                                     INNER JOIN mawadi_consumer_info
-                                     ON mawadi_consumer_info.consumer_id = other_receivables.client_id
-                                     WHERE exportme='Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') <=STR_TO_DATE('{$newTDate}','%d-%m-%Y')";
-                        $qGetORNow = $con->query($GetORNow);
-                        while($rowOR = mysqli_fetch_array($qGetORNow)){
-
-                          $data ="<tr>";
-                          $data.="<td>".$rowOR['client_id']."</td>";
-                          $data.="<td>".$rowOR['cnameor']."</td>";
-                          $data.="<td>OTHER RECEIVABLE</td>";
-                          $data.="<td>".$rowOR['amount_r']."</td>";
-                          $data.="<td> </td>";
-                          $data.="<td>".$rowOR['date_inserted']."</td>";
-                          $data.="</tr>";
-                          echo $data;
-
-                        }
-                        $GetODiffnow = "SELECT other_deffered_credits.*,
-                                               mawadi_consumer_info.consumer_name as cnameod
-                                        FROM other_deffered_credits
-                                        INNER JOIN mawadi_consumer_info
-                                        ON mawadi_consumer_info.consumer_id = other_deffered_credits.client_id
-                                        WHERE exportme='Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') <=STR_TO_DATE('{$newTDate}','%d-%m-%Y')";
-                        $qGetODiffnow = $con->query($GetODiffnow);
-                        while($rowOD = mysqli_fetch_array($qGetODiffnow)){
-
-                          $data ="<tr>";
-                          $data.="<td>".$rowOD['client_id']."</td>";
-                          $data.="<td>".$rowOD['cnameod']."</td>";
-                          $data.="<td>OTHER DIFFERED CREDITS</td>";
-                          $data.="<td>".$rowOD['amount_r']."</td>";
-                          $data.="<td> </td>";
-                          $data.="<td>".$rowOD['date_inserted']."</td>";
-                          $data.="</tr>";
-                          echo $data;
-
-                        }
-
-                    }
-/////////////////////////////////PER DATE CLOSE/////////////////////////
 ?>
                    <tbody>
                     </table>

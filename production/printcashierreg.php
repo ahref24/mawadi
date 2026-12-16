@@ -191,8 +191,8 @@ $obb2 = preg_replace('/\s+/', '_', $wp);
 require_once('tcpdf.php');
 
 // create new PDF document
-$width =254;  
-$height = 254; 
+$width =620;  
+$height = 420;
 $pageLayout = array($width, $height);
 //$pdf = new TCPDF('p', 'pt', $pageLayout, true, 'UTF-8', false);
 $pdf = new TCPDF('P', PDF_UNIT, $pageLayout, true, 'UTF-8', false);
@@ -248,14 +248,26 @@ $pdf->SetFont('helvetica', '', 8);
 
 // Table with rowspans and THEAD
 $tbl = <<<EOD
-<table  cellpadding="2" cellspacing="2">
+<table cellpadding="2" cellspacing="2">
 <thead>
 
 </thead>
-<tbody>
+<tbody> 
 <tr>
    <td style="font-size: 9.1px;"></td>
-   <td style="font-size: 10.1px;">$pTranConsumerID</td>
+   <td style="font-size: 9.1px;"></td>
+   <td style="font-size: 55.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="white-space: normal; width:300px; font-size: 15px;"></td>
+</tr> 
+<tr>
+   <td style="font-size: 9.1px;"></td>
+   <td style="font-size: 24.1px; width:150px;">$pTranConsumerID</td>	
+   <td style="font-size: 24.1px; width:190px;"></td>
+   <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
@@ -264,35 +276,97 @@ $tbl = <<<EOD
 </tr>   
 <tr>
    <td style="font-size: 9.1px;"></td>
+   <td style="font-size: 7.1px; width:100px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="white-space: normal; width:300px; font-size: 15px;"></td>
+</tr> 
+<tr>
+   <td style="font-size: 9.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="white-space: normal; width:300px; font-size: 15px;"></td>
-</tr>  
+</tr> 
 <tr>
    <td style="font-size: 9.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
-   <td style="white-space: normal; width:300px; font-size: 15px;">$datenow2</td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="white-space: normal; width:300px; height:40px; font-size: 15px;"></td>
+</tr> 
+<tr>
+   <td style="font-size: 9.1px;"></td>
+   <td style="font-size: 9.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px; width:200px;"></td>
+   <td style="white-space: normal; width:250px; font-size: 24.1px;">$datenow2</td>
+</tr>
+
+<tr>
+   <td style="font-size: 9.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="white-space: normal; width:300px; font-size: 15px;"></td>
+</tr> 
+
+<tr>
+   <td style="font-size: 9.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="white-space: normal; width:300px; font-size: 15px;"></td>
+</tr> 
+<tr>
+   <td style="font-size: 9.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="white-space: normal; width:350px; font-size: 24.1px;">$pClientName</td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
 </tr>
 <tr>
    <td style="font-size: 9.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
-   <td style="white-space: normal; width:300px; font-size: 15px;">$pClientName</td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="white-space: normal; width:300px; font-size: 24.1px;">$pClientLocation</td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
 </tr>
+
 <tr>
    <td style="font-size: 9.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
-   <td style="white-space: normal; width:300px; font-size: 15px;">$pClientLocation</td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="white-space: normal; width:300px; font-size: 15px;"></td>
+</tr> 
+<tr>
+   <td style="font-size: 9.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="font-size: 7.1px;"></td>
+   <td style="white-space: normal; width:500px; font-size: 24.1px;">$wp</td>
+   <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
@@ -304,25 +378,18 @@ $tbl = <<<EOD
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
+   <td style="white-space: normal; width:300px; font-size: 15px;"></td>
 </tr> 
 <tr>
    <td style="font-size: 9.1px;"></td>
    <td style="font-size: 7.1px;"></td>
-   <td style="white-space: normal; width:300px; font-size: 15px;">$wp </td>
+   <td style="font-size: 7.1px; width:220px;"></td>
+   <td style="white-space: normal; width:450px; font-size: 24.1px;">$PgTotalPaid</td>
+   <td style="white-space: normal; width:300px; font-size: 24.1px;">REG</td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
    <td style="font-size: 7.1px;"></td>
-   <td style="font-size: 7.1px;"></td>
-</tr> 
-<tr>
-   <td style="font-size: 9.1px;"></td>
-   <td style="font-size: 7.1px;"></td>
-   <td style="white-space: normal; width:300px; font-size: 15px;">$PgTotalPaid</td>
-   <td style="font-size: 7.1px;"></td>
-   <td style="font-size: 7.1px;"></td>
-   <td style="font-size: 7.1px;"></td>
-   <td style="font-size: 7.1px;"></td>
-</tr>
+</tr>   
 </tbody>
 </table>
 EOD;

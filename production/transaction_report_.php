@@ -268,7 +268,7 @@ header('location:index.php');
                                             FROM cash_collection
                                             INNER JOIN mawadi_consumer_info
                                             ON mawadi_consumer_info.consumer_id = cash_collection.client_id
-                                            WHERE exportme = 'Y' && date_inserted >= '{$newFDate}' and date_inserted <= '{$newTDate}' && payment_status = 'AR'";
+                                            WHERE exportme = 'Y' && date_inserted >= '{$newFDate}' and date_inserted <= '{$newTDate}' && payment_status IN ('AR', 'OR')";
                         $qGetCollection = $con->query($GetCollection);
 
                         while($row = mysqli_fetch_array($qGetCollection)){
@@ -286,31 +286,31 @@ header('location:index.php');
                         }
 
 
-                        $GetCollection = "SELECT client_id,
-                                                    amount_r,
-                                                    transaction_id,
-                                                    payment_status,
-                                                    date_inserted as date_payed,
-                                                    mawadi_consumer_info.consumer_name as cname
-                                            FROM cash_collection
-                                            INNER JOIN mawadi_consumer_info
-                                            ON mawadi_consumer_info.consumer_id = cash_collection.client_id
-                                            WHERE exportme = 'Y' && date_inserted >= '{$newFDate}' and date_inserted <= '{$newTDate}' && payment_status = 'OR'";
-                        $qGetCollection = $con->query($GetCollection);
+                        // $GetCollection = "SELECT client_id,
+                        //                             amount_r,
+                        //                             transaction_id,
+                        //                             payment_status,
+                        //                             date_inserted as date_payed,
+                        //                             mawadi_consumer_info.consumer_name as cname
+                        //                     FROM cash_collection
+                        //                     INNER JOIN mawadi_consumer_info
+                        //                     ON mawadi_consumer_info.consumer_id = cash_collection.client_id
+                        //                     WHERE exportme = 'Y' && date_inserted >= '{$newFDate}' and date_inserted <= '{$newTDate}' && payment_status = 'OR'";
+                        // $qGetCollection = $con->query($GetCollection);
 
-                        while($row = mysqli_fetch_array($qGetCollection)){
+                        // while($row = mysqli_fetch_array($qGetCollection)){
                             
-                            $data ="<tr>";
-                            $data.="<td>".$row['client_id']."</td>";
-                            $data.="<td>".$row['cname']."</td>";
-                            $data.="<td></td>";
-                            $data.="<td>".$row['amount_r']."</td>";
-                            $data.="<td></td>";
-                            $data.="<td></td>";
-                            $data.="<td>".$row['date_payed']."</td>";
-                            $data.="</tr>";
-                            echo $data;
-                        }
+                        //     $data ="<tr>";
+                        //     $data.="<td>".$row['client_id']."</td>";
+                        //     $data.="<td>".$row['cname']."</td>";
+                        //     $data.="<td></td>";
+                        //     $data.="<td>".$row['amount_r']."</td>";
+                        //     $data.="<td></td>";
+                        //     $data.="<td></td>";
+                        //     $data.="<td>".$row['date_payed']."</td>";
+                        //     $data.="</tr>";
+                        //     echo $data;
+                        // }
 
                         $GetCollection = "SELECT client_id,
                                                 amount_r,
@@ -386,7 +386,7 @@ header('location:index.php');
         <!-- /footer content -->
       </div>
     </div>
-
+<?awdawdawd?>
     <!-- jQuery -->
     <script src="../vendors/jquery/dist/jquery.min.js"></script>
     <!-- Bootstrap -->

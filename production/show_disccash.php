@@ -118,7 +118,7 @@ if(isset($_GET['actionselect'])== 'zone')
                          FROM mawadi_transaction
                          INNER JOIN mawadi_consumer_info
                          ON mawadi_consumer_info.consumer_reader_id = '{$GetZone}' && mawadi_consumer_info.consumer_id = mawadi_transaction.consumer_id
-                         WHERE tran_show = 'DC' Group By mawadi_transaction.consumer_id        
+                         WHERE tran_show = 'C' && mawadi_transaction.due_date <= DATE_SUB(CURDATE(), INTERVAL 2 MONTH) Group By mawadi_transaction.consumer_id        
                          ";
   $qSelectCustomerZone = $con->query($SelectCustomerZone);
   if($qSelectCustomerZone == TRUE)
@@ -295,11 +295,12 @@ if (isset($_GET['actionins']) =='obi') {
 
       function newtrans(tid){
        
-       //alert(tid);
+      //  alert(tid);
          var CnsuID = $("#conid"+tid).val();
         // var CnsuName = $("#coname"+tid).val();
          var urlnew = "<?php echo $_SERVER['PHP_SELF']; ?>?actionins=obi&a="+CnsuID;
-          //alert(CnsuID);
+          // alert(CnsuID);
+          var printUrl = "printrecon.php?gtrid="+CnsuID;
          $.ajax
          ({
             type : 'GET',
@@ -307,7 +308,9 @@ if (isset($_GET['actionins']) =='obi') {
             success : function(res)
             {
                 alert(res);
+
                 zoneselect();
+                window.open("printrecon.php?gtrid="+CnsuID);
             }
          })
 
@@ -350,27 +353,9 @@ if (isset($_GET['actionins']) =='obi') {
             <br />
 
             <!-- sidebar menu -->
-            <div id="sidebar-menu" class="main_menu_side hidden-print main_menu">
-              <div class="menu_section">
-                <h3>General</h3>
-                <ul class="nav side-menu">
-                  <li><a><i class="fa fa-home"></i> Home <span class="fa fa-chevron-down"></span></a>
-                    <ul class="nav child_menu">
-                      <li><a href="othersegment.php">OTHER DEFERRED CREDITS</a></li>
-                      <li><a href="srindex.php">BILLING</a></li>
-                      <li><a href="show_disccash.php">RE-CONNECTION</a></li>
-                      <li><a href="client_history.php">CLIENT HISTORY</a></li>
-                    </ul>
-                  </li>
-                  <li><a><i class="fa fa-bar-chart"></i>Reports<span class="fa fa-chevron-down"></span></a>
-                    <ul class="nav child_menu">
-                      <li><a href="transaction_report_cash.php">Collection Summary</a></li>
-                    </ul>
-                  </li>
-                  
-                </ul>
-              </div>
-            </div>
+            <?php
+              include 'menucashier.php';
+            ?>
             <!-- /sidebar menu -->
 
             <!-- /menu footer buttons 

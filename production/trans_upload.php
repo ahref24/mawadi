@@ -62,6 +62,8 @@ if (!empty($_FILES['file']['name'])) {
                     $data['a'] = $row[0];
                     $data['b'] = $row[1];
                     $data['c'] = $row[2];
+                    $data['d'] = $row[3];
+                    $data['e'] = $row[4];
                      
                     $prevQuery = "SELECT consumer_id FROM `mawadi_transaction` WHERE `consumer_id` = '".$data['a']."'";
                     $prevResult = $con->query($prevQuery);
@@ -72,8 +74,9 @@ if (!empty($_FILES['file']['name'])) {
                         $con->query("INSERT INTO `mawadi_transaction` (
                             `consumer_id`,
                             `prev_reading_date`, 
-                            `prev_reading`, 
+                            `prev_reading`,  
                             `new_register`,
+                            `arrears`, 
                             `due_date`, 
                             `isdelete`, 
                             `tran_show`, 
@@ -82,6 +85,7 @@ if (!empty($_FILES['file']['name'])) {
                                 '".$data['a']."',
                                 '".$newDate."',
                                 '".$data['b']."',
+                                '".$data['d']."',
                                 '".$data['c']."',
                                 '".$DueDate."',
                                 'Y',

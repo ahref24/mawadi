@@ -9,6 +9,7 @@
                       <li><a href="transaction.php">Billing Invoice</a></li>
                       <li><a href="printbilling.php">Billing Invoice Print</a></li>
                       <li><a href="show_disc.php">Disconnection</a></li>
+                      <li><a href="creditlist.php">Credits</a></li>
                     </ul>
                   </li>
                   <li><a><i class="fa fa-cog"></i>Managable<span class="fa fa-chevron-down"></span></a>
@@ -25,9 +26,10 @@
                   </li>                 
                   <li><a><i class="fa fa-user-plus"></i>Admin<span class="fa fa-chevron-down"></span></a>
                     <ul class="nav child_menu">
-                      <li><a href="billingadjustment.php">Billing Adjustment</a></li>
                       <li><a href="cashieradjustment.php">Cashier Adjustment</a></li>
+                      <li><a href="extra_materials.php">Extra Materials</a></li>
                       <li><a href="transupload.php">Uploads</a></li>
+                      <li><a href="includes/backup.php">Backup</a></li>
                     </ul>
                   </li>
                   <li><a><i class="fa fa-bar-chart"></i>Reports<span class="fa fa-chevron-down"></span></a>

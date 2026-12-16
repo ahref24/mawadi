@@ -32,19 +32,21 @@ if(isset($_GET['action'])== 'conreg'){
         echo "ACCOUNT NUMBER ALREADY EXIST";
     }else{
 
-    $InsertConsumer = "INSERT INTO `mawadi_consumer_info` SET `consumer_id` = '{$pConID}', `consumer_name` = '{$pConName}', `consumer_location` = '{$pcLoc}', `consumer_reader_id` = '{$pReaderID}', `meter_id` = '{$pMetNo}', `isdelete_info` = 'Y', `isregistered` = 'N', isdisc = '{$pScCheck}', isdiscountfranchise = '{$pFCheck}', consumer_type = '{$pConsumerType}'";
+    $InsertConsumer = "INSERT INTO `mawadi_consumer_info` SET `consumer_id` = '{$pConID}', `consumer_name` = '{$pConName}', `consumer_location` = '{$pcLoc}', `consumer_reader_id` = '{$pReaderID}', `meter_id` = '{$pMetNo}', `isdelete_info` = 'Y', `isregistered` = 'N', isdisc = '{$pScCheck}', isdiscountfranchise = '{$pFCheck}', consumer_type = '{$pConsumerType}', payment_mode = '{$pModeofPayment}'";
 
       $qInsertConsumer = $con->query($InsertConsumer);
       if($qInsertConsumer == TRUE){
         date_default_timezone_set('Asia/Manila');
         $date = date("d-m-Y");
         if ($pModeofPayment == "true") {
+          //registration Full payment
           $InsertDefCred = "INSERT INTO other_deffered_credits SET `client_id`='{$pConID}', `amount_r`='{$pRegfeee}',credit_tags = 'REG', `date_inserted`='{$date}', `exportme`='Y'";
           $qInsertDefCred = $con->query($InsertDefCred);
 
           $InsertTransaction = "INSERT INTO `other_receivables` SET `client_id`='{$pConID}', `amount_r`='0', `date_inserted`='{$date}', `exportme`='Y'";
           $qInsertTransaction = $con->query($InsertTransaction);
         } else {
+          //registration Partial payment
           $InsertTransaction = "INSERT INTO `other_receivables` SET `client_id`='{$pConID}', `amount_r`='{$pFeeAmount}', `date_inserted`='{$date}', `exportme`='Y'";
           $qInsertTransaction = $con->query($InsertTransaction);
 
@@ -537,6 +539,7 @@ if(isset($_GET['action1'])== 'regmat'){
                             <select class="select2_single form-control" tabindex="-1" id="contype">
                               <option>Residential</option>
                               <option>Commercial</option>
+                              <option>Government</option>
                             </select>
                         </div>
                       </div>
@@ -595,12 +598,12 @@ if(isset($_GET['action1'])== 'regmat'){
                         <label class="control-label col-md-3 col-sm-3 col-xs-12" for="number">Full
                           </label>
                           <div class="col-md-1 col-sm-2 col-xs-12">
-                          <input type="radio" id="fullpayment" name="fullpayment" class="form-control col-md-7 col-xs-12" value="a">
+                          <input type="radio" id="fullpayment" name="fullpayment" class="form-control col-md-7 col-xs-12" value="FULL">
                           </div>
                           <label class="control-label col-md-3 col-sm-3 col-xs-12" for="number">Partial
                           </label>
                           <div class="col-md-1 col-sm-2 col-xs-12">
-                          <input type="radio" id="fullpayment" name="fullpayment" class="form-control col-md-7 col-xs-12" value="b">
+                          <input type="radio" id="fullpayment" name="fullpayment" class="form-control col-md-7 col-xs-12" value="PARTIAL">
                           </div>
                         </div>
                         <div class=form-group>
@@ -786,7 +789,9 @@ if(isset($_GET['action1'])== 'regmat'){
                         <?php
                           $Meter ="SELECT *
                           FROM mawadi_consumer_info
-                          WHERE isdelete_info='Y'";
+                          WHERE isdelete_info='Y'
+                          ORDER BY CAST(SUBSTRING(consumer_id, LENGTH(consumer_id) - 3) AS UNSIGNED);
+                          ";
                           $qMeter = $con->query($Meter);
                           if($qMeter == TRUE){
                             while($row = mysqli_fetch_array($qMeter)){

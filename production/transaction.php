@@ -63,10 +63,62 @@ if(isset($_GET['actionPrint'])== 'printhere'){
 
 if (isset($_GET['actionforprint']) == 'donprint') {
 
-  $UpdateToCashier = "UPDATE mawadi_transaction SET tran_show = 'C' WHERE tran_show = 'NP'";
-  $qUpdateToCashier = $con->query($UpdateToCashier);
-  if ($qUpdateToCashier == TRUE) {
-    echo "Success";
+
+
+  $SelectAllArrears = "SELECT other_receivables.amount_r as otamm, 
+                        other_receivables.client_id, 
+                        other_deffered_credits.exportme as expodc, 
+                        other_receivables.exportme as expor, 
+                        other_deffered_credits.amount_r as diffam,
+                        mawadi_consumer_info.payment_mode as pMode,
+                        other_deffered_credits.credit_tags as cTags,
+                        extra_materials_counter.amount as extramatam,
+                        extra_materials_counter.count as extramatcount
+                      FROM other_receivables 
+                      INNER JOIN other_deffered_credits ON other_deffered_credits.client_id = other_receivables.client_id 
+                      INNER JOIN mawadi_transaction ON mawadi_transaction.consumer_id = other_receivables.client_id
+                      INNER JOIN mawadi_consumer_info ON mawadi_consumer_info.consumer_id = other_receivables.client_id
+                      LEFT JOIN extra_materials_counter ON extra_materials_counter.client_id = other_receivables.client_id
+                      WHERE other_receivables.exportme = 'Y' && mawadi_transaction.tran_show='NP'";
+  $qSelectAllArrears = $con->query($SelectAllArrears);
+  while ($row = mysqli_fetch_array($qSelectAllArrears)) {
+    $allarr = $row['otamm'];
+    $allclieid = $row['client_id'];
+    $pexpodc = $row['expodc'];
+    $pexpor = $row['expor'];
+    $pDiffAm = $row['diffam'];
+    $paymentMode = $row['pMode'];
+    $creditTags = $row['cTags'];
+    $extraMatAmount = $row['extramatam'];
+    $extraMatCount = $row['extramatcount'];
+
+    
+    if(($pexpodc == 'Y')and($creditTags == 'EMAT')and($extraMatCount != '3')and($extraMatCount == '0'))
+    {
+      $extraMat = $extraMatAmount;
+      $extraMatCounts = 1;
+    }
+    else if(($pexpodc == 'Y')and($creditTags == 'EMAT')and($extraMatCount != '3')and($extraMatCount == '1'))
+    {
+      $extraMat = $extraMatAmount;
+      $extraMatCounts = 2;
+    }
+    else if(($pexpodc == 'Y')and($creditTags == 'EMAT')and($extraMatCount != '3')and($extraMatCount == '2'))
+    {
+      $extraMat = $extraMatAmount;
+      $extraMatCounts = 3;
+    }
+    else if (($pexpodc = 'Y')and($creditTags = 'EMAT')and($extraMatCount == '3'))
+    {          
+      $extraMatCounts = 3;
+      $updateMat1 = "UPDATE extra_materials_counter SET `isshow`='N' WHERE client_id='{$allclieid}'";
+      $qupdateMat1 = $con->query($updateMat1);
+    }
+ 
+    $updateMatS = "UPDATE extra_materials_counter SET `count`='{$extraMatCounts}' WHERE client_id='{$allclieid}'";
+    $qupdateMatS = $con->query($updateMatS);
+    $UpdateToCashier = "UPDATE mawadi_transaction SET tran_show = 'C' WHERE tran_show = 'NP'";
+    $qUpdateToCashier = $con->query($UpdateToCashier);
   }
 
   exit();
@@ -78,50 +130,76 @@ if(isset($_GET['actionPrintall'])== 'printhereall'){
   $dateOR = date("m-d-Y");
 
   $SelectAllArrears = "SELECT other_receivables.amount_r as otamm, 
-                              other_receivables.client_id, 
-                              other_deffered_credits.exportme as expodc, 
-                              other_receivables.exportme as expor, 
-                              other_deffered_credits.amount_r as diffam 
+                        other_receivables.client_id, 
+                        other_deffered_credits.exportme as expodc, 
+                        other_receivables.exportme as expor, 
+                        other_deffered_credits.amount_r as diffam,
+                        mawadi_consumer_info.payment_mode as pMode,
+                        other_deffered_credits.credit_tags as cTags,
+                        extra_materials_counter.amount as extramatam,
+                        extra_materials_counter.count as extramatcount
                       FROM other_receivables 
                       INNER JOIN other_deffered_credits ON other_deffered_credits.client_id = other_receivables.client_id 
-                      INNER JOIN mawadi_transaction ON mawadi_transaction.consumer_id = other_receivables.client_id 
-                      WHERE other_receivables.exportme = 'Y' && mawadi_transaction.tran_show='NP' && other_deffered_credits.credit_tags='REG'";
+                      INNER JOIN mawadi_transaction ON mawadi_transaction.consumer_id = other_receivables.client_id
+                      INNER JOIN mawadi_consumer_info ON mawadi_consumer_info.consumer_id = other_receivables.client_id
+                      LEFT JOIN extra_materials_counter ON extra_materials_counter.client_id = other_receivables.client_id
+                      WHERE other_receivables.exportme = 'Y' && mawadi_transaction.tran_show='NP'";
   $qSelectAllArrears = $con->query($SelectAllArrears);
-
   while ($row = mysqli_fetch_array($qSelectAllArrears)) {
       $allarr = $row['otamm'];
       $allclieid = $row['client_id'];
       $pexpodc = $row['expodc'];
       $pexpor = $row['expor'];
       $pDiffAm = $row['diffam'];
-      
+      $paymentMode = $row['pMode'];
+      $creditTags = $row['cTags'];
+      $extraMatAmount = $row['extramatam'];
+      $extraMatCount = $row['extramatcount'];
+
         if(($allarr <= 0)and($pexpor = 'Y')){
-          echo $newarr = "0";
+           $newarr = "0";
         }
         else if (($allarr <= 100)and($pexpor = 'Y')){
-          echo $newarr = $allarr;
+           $newarr = $allarr;
         }
         else if (($allarr >= 100)and($pexpor = 'Y')){
-          echo $newarr = "100";
+           $newarr = "100";
         }
 
-        if(($pDiffAm <= 0)and($pexpodc = 'Y')){
-          echo $newinbal = "0";
-        }
-        else if (($pDiffAm <= 180)and($pexpodc = 'Y')){
-          echo $newinbal = $pDiffAm;
-        }
-        else if (($pDiffAm >= 180)and($pexpodc = 'Y')){
-          echo $newinbal = "180";
+        // if(($pDiffAm <= 0)and($pexpodc = 'Y')){
+        //   echo $newinbal = "0";
+        // }
+        // else if (($pDiffAm <= 180)and($pexpodc = 'Y')){
+        //   echo $newinbal = $pDiffAm;
+        // }
+        // else if (($pDiffAm >= 180)and($pexpodc = 'Y')and($paymentMode == 'true')){
+        //   echo $newinbal = "0";
+        // }
+        // else if (($pDiffAm >= 180)and($pexpodc = 'Y')and($paymentMode == 'false')){
+        //   echo $newinbal = "180";
+        // }
+
+        if(($pexpodc = 'Y')and($creditTags = 'EMAT')and($extraMatCount != '3'))
+        {
+          $extraMat = $extraMatAmount;
+        }else if (($pexpodc = 'Y')and($creditTags = 'EMAT')and($extraMatCount == '3'))
+        {          
+          $extraMat = 0;
+        }else
+        {
+          $extraMat = 0;
+          $extraMatCount = 0;
         }
 
 
-     $finalInsaBal = $newinbal + $newarr;
+       
+
+     $finalInsaBal = $newarr;
      // $finalInsaBal = $allclieid;
     $AddAllArr = "UPDATE mawadi_transaction 
                   SET insbal = '{$finalInsaBal}',
                       regor = '{$newarr}',
-                      regodc = '{$newinbal}'
+                      extra_mat = '{$extraMat}'
                   WHERE consumer_id='{$allclieid}' && tran_show='NP'";
     $qAddAllArr = $con->query($AddAllArr);
 
@@ -130,7 +208,54 @@ if(isset($_GET['actionPrintall'])== 'printhereall'){
   exit();
 }
 
+if(isset($_GET['actionBody']) == 'equalBody'){
+  $selectAllTransaction = "SELECT * FROM mawadi_transaction";
+  $qselectAllTransaction = $con->query($selectAllTransaction);
+  while($rows = mysqli_fetch_array($qselectAllTransaction)){
+    $tranIDsss = $rows['id'];
+    $clientIDsss = $rows['consumer_id'];
+    $pRates = (float)$rows['rates']; 
+    $pIsDiscount = number_format((float)$rows['scdiscount'], 2, '.', ''); 
+    $pIsFTDis = number_format((float)$rows['ftdiscount'], 2, '.', ''); 
+    $Parrears = number_format((float)$rows['arrears'], 2, '.', '');             
+    $pgDueDate = $rows['due_date'];             
+    $pInstBal = number_format((float)$rows['insbal'], 2, '.', '');             
+    $PregOR = number_format((float)$rows['regor'], 2, '.', '');             
+    $PregOdc = number_format((float)$rows['regodc'], 2, '.', '');        
+    $getExtraMats = number_format((float)$rows['extra_mat'], 2, '.', '');     
+    $pLatestReading = $rows['consumer_new_reading'];             
+    $pTotalamountDue0 =$pIsDiscount + $pIsFTDis;
+    $pTotalamountDue1 = $pRates - $pTotalamountDue0;
+    $pTotalamountDue =  $Parrears + $pInstBal + $getExtraMats + $pTotalamountDue1;
+    $pTotalamountDue2 = $pTotalamountDue1 -  $Parrears;
+    $penaltyssss = $pRates*'0.10';
+    $penalty = number_format((float)$rows['penalty'], 2, '.', '');
+    $tamountdueafterduedate = $penalty + $pTotalamountDue;
+    $finalpay = number_format((float)$tamountdueafterduedate, 2, '.', '');
+    date_default_timezone_set('Asia/Manila');
+    $dateprint = date("d");
+    $dateprintm = date("m");
+    $dateprinty = date("Y");
+    $dday = substr($pgDueDate, 0, 2);
+    $dmonth = substr($pgDueDate, 3, -5);
+    $dyear = substr($pgDueDate, 6, 10);
+    $newDtes = date("d-m-Y");
+    $ifdate = new DateTime($newDtes);
+    $ifdate2 = new DateTime($pgDueDate);
+    $bodyTranShow = $rows['tran_show'];
 
+    if($bodyTranShow == 'NP'){
+      $updateDown = "UPDATE mawadi_transaction SET arrears = '{$finalpay}' WHERE id IN ( (SELECT MIN(id) FROM mawadi_transaction WHERE id > '{$tranIDsss}' && consumer_id='{$clientIDsss}' && tran_show = 'NP' && account_status = '') )";
+      $qUpdateDown = $con->query($updateDown);
+    }else{
+      $updateDown = "UPDATE mawadi_transaction SET arrears = '{$finalpay}' WHERE id IN ( (SELECT MIN(id) FROM mawadi_transaction WHERE id > '{$tranIDsss}' && consumer_id='{$clientIDsss}' && tran_show = 'NP' && account_status = '') )";
+      $qUpdateDown = $con->query($updateDown);
+    }
+
+
+  }
+  exit();
+}
 
 ?>
 <!DOCTYPE html>
@@ -202,7 +327,7 @@ if(isset($_GET['actionPrintall'])== 'printhereall'){
       }
 
       function lahat(){
-
+        
        var url = "<?php echo $_SERVER['PHP_SELF'];?>?actionPrintall=printhereall";
           //window.open('printall.php', '_blank');
         $.ajax
@@ -246,19 +371,44 @@ if(isset($_GET['actionPrintall'])== 'printhereall'){
       }
       function loadbody()
       {
+        //alert("test");
         $("#loader").hide();
-      }
-$(document).ready(function(){
-  $("#myBtn").click(function(){
-    
-  });
-});
+        var url = "<?php echo $_SERVER['PHP_SELF'];?>?actionBody=equalBody";
+          //window.open('printall.php', '_blank');
+        $.ajax
+        ({
+            type : 'GET',
+            url  : url,
+             beforeSend: function(){
+               $("#loader").show();
+             },
+             complete: function(){
+               $("#loader").hide();
+             },
+            success : function(res)
+            {
+              //  alert(res); 
+                // window.open('printall.php', '_blank');
+                //location.reload();
+                if (location.href.indexOf('reload')==-1)
+                {
+                  location.href=location.href+'?reload';
+                }
 
+            }
+        })
+      }
+
+
+      // if (window.location.hash === '#loadbody') {
+      //   //loadbody();
+      //   location.reload();
+      // }
 
     </script>
   </head>
 
-  <body class="nav-md" onload=loadbody()>
+  <body id="loadbody" class="nav-md" onload=loadbody()>
     <div class="container body">
       <div class="main_container">
         <div class="col-md-3 left_col">
@@ -477,7 +627,15 @@ $(document).ready(function(){
                           <th>Previous Reading</th>
                           <th>Latest Reading</th>
                           <th>Consumed</th>
+                          <th>Rates</th>
+                          <th>Arrears</th>
+                          <th>Extra Materials</th>
+                          <th>Initial Balance</th>
+                          <th>SC Discount</th>
+                          <th>FT Discount</th>
+                          <th>Penalty</th>
                           <th>Amount</th>
+                          <th>After Due Date</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -486,8 +644,13 @@ $(document).ready(function(){
                                           mawadi_consumer_info.consumer_name as cname,
                                           mawadi_consumer_info.consumer_type as ctype2,
                                           mawadi_consumer_info.consumer_reader_id as czone,
+                                          mawadi_consumer_info.payment_mode as pay_mode,
                                           other_receivables.amount_r - 100 as otherRec,
-                                          mawadi_transaction.id as tranid
+                                          mawadi_consumer_info.isdisc as isSenior,
+                                          mawadi_consumer_info.isdiscountfranchise as isFran,
+                                          other_receivables.amount_r as otamm, 
+                                          other_receivables.exportme as expor, 
+                                          mawadi_transaction.id as tranid         
                           FROM mawadi_transaction
                           INNER JOIN mawadi_consumer_info
                           ON mawadi_consumer_info.consumer_id = mawadi_transaction.consumer_id
@@ -502,9 +665,40 @@ $(document).ready(function(){
                                 $updtZero = "UPDATE `mawadi_transaction` SET `tran_show` = 'Y' WHERE consumer_id = '{$prered}'";
                                 $qupdtZero = $con->query($updtZero);
                               }else{
+                                $senior = $row['isSenior'];
+                                $disFranc = $row['isFran'];
+                                $pConsume = $row['consume'];
                                 $updateOtherReceivables = $row['otherRec'];
                                 $transactionID = $row['tranid'];
                                 $ConsumersID = $row['consumer_id'];
+                                $ConsumeRates = number_format((float)$row['rates'], 2, '.', '');
+                                $pIsDiscount = number_format((float)$row['scdiscount'], 2, '.', '');
+                                $pIsFtDiscount = number_format((float)$row['ftdiscount'], 2, '.', '');
+                                $pExMat = number_format((float)$row['extra_mat'], 2, '.', '');
+                                $pRatess = number_format((float)$row['rates'], 2, '.', '');
+                                $penalty = $ConsumeRates*'.10';
+                                $finalPenalty = number_format((float)$penalty, 2, '.', '');
+                                $allarr = $row['otamm'];
+                                $pexpor = $row['expor'];
+                                $pMode = $row['pay_mode'];
+                                // $pTotalamountDue1 = $row['rates'] - (int)$row['scdiscount'];
+                                // $pTotalamountDue11 = $row['rates'] - (int)$row['ftdiscount'];
+
+                                if(($allarr <= 0)and($pexpor = 'Y')and($pMode = 'false')){
+                                   $newarr = "0";
+                                }
+                                else if (($allarr <= 100)and($pexpor = 'Y')and($pMode = 'false')){
+                                   $newarr = $allarr;
+                                }
+                                else if (($allarr >= 100)and($pexpor = 'Y')and($pMode = 'false')){
+                                   $newarr = "100";
+                                }
+                                $finalInsaBal = $newarr;
+                                $pTotalamountDue1 = $pIsFtDiscount + $pIsDiscount;
+                                $pTotalamountDue11 = (float)$row['arrears'] + (float)$finalInsaBal+$pRatess + $pExMat;
+                                $pTotalamountDue = $pTotalamountDue11 - $pTotalamountDue1;
+                                // $pTotalamountDue2 = $pTotalamountDue1 - $pIsFtDiscount;
+                                $tamountdueafterduedate = $penalty + $pTotalamountDue;
                                 if ( $updateOtherReceivables >= 0){ 
                                   $data ="<tr align=center><td>".$row['consumer_id']."</td>";					
                                   $data.="<td>".$row['czone']."</td>";            
@@ -513,9 +707,18 @@ $(document).ready(function(){
                                   $data.="<td>".$row['prev_reading']."</td>";			
                                   $data.="<td>".$row['consumer_new_reading']."</td>";		
                                   $data.="<td>".$row['consume']."</td>";		
-                                  $data.="<td>".$row['rates']."</td>";		
+                                  $data.="<td>".$ConsumeRates."</td>";		
+                                  $data.="<td>".number_format((float)$row['arrears'], 2, '.', '')."</td>";		
+                                  $data.="<td>".number_format((float)$row['extra_mat'], 2, '.', '')."</td>";		
+                                  $data.="<td>".number_format((float)$finalInsaBal, 2, '.', '')."</td>";		
+                                  $data.="<td>".$pIsDiscount."</td>";		
+                                  $data.="<td>".$pIsFtDiscount."</td>";		
+                                  $data.="<td>".$finalPenalty."</td>";		
+                                  $data.="<td>".number_format((float)$pTotalamountDue, 2, '.', '')."</td>";		
+                                  $data.="<td>".number_format((float)$tamountdueafterduedate, 2, '.', '')."</td>";		
                                   $data.="</tr>
                                   <input type=text name=consumerId".$transactionID." id=consumerId".$transactionID." value=".$ConsumersID." style='display: none;'>
+                                  
                                   ";
                                   echo $data;
                                 } else{ 
@@ -526,9 +729,18 @@ $(document).ready(function(){
                                   $data.="<td>".$row['prev_reading']."</td>";			
                                   $data.="<td>".$row['consumer_new_reading']."</td>";		
                                   $data.="<td>".$row['consume']."</td>";		
-                                  $data.="<td>".$row['rates']."</td>";		
+                                  $data.="<td>".$ConsumeRates."</td>";	
+                                  $data.="<td>".number_format((float)$row['arrears'], 2, '.', '')."</td>";
+                                  $data.="<td>".number_format((float)$row['extra_mat'], 2, '.', '')."</td>";		
+                                  $data.="<td>".number_format((float)$finalInsaBal, 2, '.', '')."</td>";		
+                                  $data.="<td>".$pIsDiscount."</td>";		
+                                  $data.="<td>".$pIsFtDiscount."</td>";	
+                                  $data.="<td>".$finalPenalty."</td>";		
+                                  $data.="<td>".number_format((float)$pTotalamountDue, 2, '.', '')."</td>";		
+                                  $data.="<td>".number_format((float)$tamountdueafterduedate, 2, '.', '')."</td>";		
                                   $data.="</tr>
                                   <input type=text name=consumerId".$transactionID." id=consumerId".$transactionID." value=".$ConsumersID." style='display: none;'>
+                                  
                                   ";
                                   echo $data;
                                 }

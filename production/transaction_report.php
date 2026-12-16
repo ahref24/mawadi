@@ -47,7 +47,18 @@ header('location:index.php');
  
             window.location.replace(url);
 
-        }      
+        }   
+        
+        $(document).ready(function() {
+          $('#datatable-buttons').DataTable({
+              "footerCallback": function(row, data, start, end, display) {
+                  var api = this.api();
+                  $(api.column(1).footer()).html(
+                      api.column(1, { page: 'current' }).data().sum()
+                  );
+              }
+          });
+      });
     </script>
   </head>
 
@@ -222,18 +233,21 @@ header('location:index.php');
                   </div>
                   <div class="x_content">
                    <form  method=get>
-                    <table id="datatable-buttons" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0" width="100%">
+                   <table id="datatable-buttons" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0" width="100%">
                     <thead><tr>
                     <th>Consumer's ID</th>
                     <th>Name</th>
                     <th>Transaction</th>
                     <th>Accounts Receivable Payment</th>
+                    <th>Initial Balance</th>
                     <th>Other Receivable</th>
                     <th>Other Deffered Credits</th>
                     <th>Other Business Income</th>
+                    <th>Other Business Segment</th>
                     <th>Penalty</th>
                     <th>Payment Date</th>
-                    </tr></thead><tbody>
+                    </tr></thead>
+                    <tbody>
                     <?php
                     //Print
                     if(isset($_GET['actions'])== 'report'){
@@ -255,55 +269,76 @@ header('location:index.php');
                                                     amount_r,
                                                     transaction_id,
                                                     payment_status,
+                                                    billing_month,
+                                                    mawadi_transaction.penalty as npenlty,
+                                                    mawadi_transaction.scdiscount as sdis,
+                                                    mawadi_transaction.ftdiscount as fdis,
+                                                    mawadi_transaction.insbal as cinsbal,
                                                     date_inserted as date_payed,
-                                                    mawadi_consumer_info.consumer_name as cname
+                                                    mawadi_consumer_info.consumer_name as cname,
+                                                    mawadi_transaction.rates as totalrate
                                             FROM cash_collection
                                             INNER JOIN mawadi_consumer_info
                                             ON mawadi_consumer_info.consumer_id = cash_collection.client_id
-                                            WHERE exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') and payment_status in ('AR','OR','ODC','OBS')";
+                                            INNER JOIN mawadi_transaction
+                                            ON mawadi_transaction.id = cash_collection.transaction_id and mawadi_transaction.tran_show='P'
+                                            WHERE exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') && payment_status in ('AR','OR','OBS')";
                         $qGetCollection = $con->query($GetCollection);
 
                         while($row = mysqli_fetch_array($qGetCollection)){
-
+                            $pIsDiscount = number_format((float)$row['sdis'], 2, '.', ''); 
+                            $pRates = number_format((float)$row['totalrate'], 2, '.', ''); 
+                            $pIsFTDis = number_format((float)$row['fdis'], 2, '.', ''); 
+                            $freshRateSR = $pRates - $pIsDiscount;
+                            $freshRateFinal = $freshRateSR - $pIsFTDis;
                             $CheckingStatus = $row['payment_status'];
                             if ($CheckingStatus == 'AR') {
                               $data ="<tr>";
                               $data.="<td>".$row['client_id']."</td>";
                               $data.="<td>".$row['cname']."</td>";
-                              $data.="<td>".$row['amount_r']."</td>";
+                              $data.="<td>Billing-".$row['billing_month']."</td>";
+                              $data.="<td>".$freshRateFinal."</td>";
+                              $data.="<td>".$row['cinsbal']."</td>";
                               $data.="<td></td>";
                               $data.="<td></td>";
                               $data.="<td></td>";
-                              $data.="<td>".$row['date_payed']."</td>";
-                              $data.="</tr>";
-                              echo $data;
-                            }elseif ($CheckingStatus == 'OR') {
-                              $data ="<tr>";
-                              $data.="<td>".$row['client_id']."</td>";
-                              $data.="<td>".$row['cname']."</td>";
                               $data.="<td></td>";
-                              $data.="<td>".$row['amount_r']."</td>";
-                              $data.="<td></td>";
-                              $data.="<td></td>";
-                              $data.="<td>".$row['date_payed']."</td>";
-                              $data.="</tr>";
-                              echo $data;
-                            }elseif ($CheckingStatus == 'ODC') {
-                              $data ="<tr>";
-                              $data.="<td>".$row['client_id']."</td>";
-                              $data.="<td>".$row['cname']."</td>";
-                              $data.="<td></td>";
-                              $data.="<td></td>";
-                              $data.="<td>".$row['amount_r']."</td>";
-                              $data.="<td></td>";
+                              $data.="<td>".$row['npenlty']."</td>";
                               $data.="<td>".$row['date_payed']."</td>";
                               $data.="</tr>";
                               echo $data;
                             }
-                            
+                        }
 
+                        $GetCollectionOR = "SELECT client_name,
+                                                amount_r,
+                                                transaction_id,
+                                                payment_status,
+                                                mat_name,
+                                                mawadi_consumer_info.consumer_name as cname,
+                                                date_inserted as date_payed
+                                        FROM cash_collection
+                                        INNER JOIN mawadi_consumer_info
+                                            ON mawadi_consumer_info.consumer_id = cash_collection.client_id
+                                        WHERE  exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') && payment_status = 'OR'";
+                        $qGetCollectionOR = $con->query($GetCollectionOR);
 
+                        while($row2 = mysqli_fetch_array($qGetCollectionOR)){
 
+                          $data ="<tr>";
+                          $data.="<td>".$row2['transaction_id']."</td>";
+                          $data.="<td>".$row2['cname']."</td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td>".$row2['amount_r']."</td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td>".$row2['date_payed']."</td>";
+                          $data.="</tr>";
+                          echo $data;
                         }
 
                          $GetCollection = "SELECT client_name,
@@ -323,9 +358,11 @@ header('location:index.php');
                         $data.="<td>".$row2['client_name']."</td>";
                         $data.="<td>".$row2['mat_name']."</td>";
                         $data.="<td></td>";
+                        $data.="<td></td>";
+                        $data.="<td></td>";
+                        $data.="<td></td>";
+                        $data.="<td></td>";
                         $data.="<td>".$row2['amount_r']."</td>";
-                        $data.="<td></td>";
-                        $data.="<td></td>";
                         $data.="<td></td>";
                         $data.="<td>".$row2['date_payed']."</td>";
                         $data.="</tr>";
@@ -352,6 +389,7 @@ header('location:index.php');
                         $data.="<td></td>";
                         $data.="<td></td>";
                         $data.="<td></td>";
+                        $data.="<td></td>";
                         $data.="<td>".$row3['amount_r']."</td>";
                         $data.="<td></td>";
                         $data.="<td>".$row3['date_payed']."</td>";
@@ -359,6 +397,194 @@ header('location:index.php');
                         echo $data;
                         }
 
+                        $GetReconnection = "SELECT client_name,
+                                                amount_r,
+                                                mat_name,
+                                                transaction_id,
+                                                payment_status,
+                                                client_id,
+                                                date_inserted as date_payed,
+                                                mawadi_consumer_info.consumer_name as cname
+                                        FROM cash_collection
+                                        INNER JOIN mawadi_consumer_info
+                                            ON mawadi_consumer_info.consumer_id = cash_collection.client_id
+                                        WHERE  exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') && payment_status = 'ODC'";
+                        $qGetReconnection = $con->query($GetReconnection);
+                        while($row4 = mysqli_fetch_array($qGetReconnection)){
+
+                          $data ="<tr>";
+                          $data.="<td>".$row4['client_id']."</td>";
+                          $data.="<td>".$row4['cname']."</td>";
+                          $data.="<td>Materials</td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td>".$row4['amount_r']."</td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td></td>";
+                          $data.="<td>".$row4['date_payed']."</td>";
+                          $data.="</tr>";
+                          echo $data;
+                        }
+
+                        $GetCollection0 = "SELECT client_id,
+                                                amount_r as totalCount,
+                                                transaction_id,
+                                                payment_status,
+                                                billing_month,
+                                                cash_collection.penalty as npenlty,
+                                                SUM(cash_collection.insbal) as cinsbal,
+                                                scdisc as sdis,
+                                                ftdisc as fdis,
+                                                date_inserted as date_payed,
+                                                -- mawadi_consumer_info.consumer_name as cname,
+                                                SUM(rates) as totalrate
+                                        FROM cash_collection
+                                        -- INNER JOIN mawadi_consumer_info
+                                        -- ON mawadi_consumer_info.consumer_id = cash_collection.client_id
+                                        WHERE exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') AND payment_status = 'AR'";
+                        $qGetCollection0 = $con->query($GetCollection0);
+
+                        while($row = mysqli_fetch_array($qGetCollection0)){
+                          $pIsDiscount = number_format((float)$row['sdis'], 2, '.', ''); 
+                          $pRates = number_format((float)$row['totalrate'], 2, '.', ''); 
+                          $pIsFTDis = number_format((float)$row['fdis'], 2, '.', ''); 
+                          $totalPenalty = number_format((float)$row['npenlty'], 2, '.', ''); 
+                          $freshRateSR = $pRates - $pIsDiscount;
+                          $freshRateFinal = $freshRateSR - $pIsFTDis;
+                          $CheckingStatus = $row['payment_status'];
+                          if ($CheckingStatus == 'OR') {
+                            $totalOR = $row['totalCount'];
+                          }
+                           
+                              $data ="<tr>";
+                              $data.="<td><b>Total:</td>";
+                              $data.="<td></td>";
+                              $data.="<td></td>";
+                              $data.="<td><b>".$freshRateFinal."</td>";
+                              $data.="<td><b>".$row['cinsbal']."</td>";
+                              // $data.="<td>".$CheckingStatus."</td>";
+                              // $data.="<td></td>";
+                              // $data.="<td></td>";
+                              // $data.="<td><b>".$totalPenalty."</td>";
+                              // $data.="<td></td>";
+                              // $data.="</tr>";
+                              // echo $data;
+                            
+                        }
+
+                        
+                        $GetCollection1 = "SELECT client_name,
+                                                SUM(amount_r) as totalCount,
+                                                transaction_id,
+                                                payment_status,
+                                                mat_name,
+                                                date_inserted as date_payed
+                                        FROM cash_collection
+                                        WHERE  exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') && payment_status = 'OR'";
+                        $qGetCollection1 = $con->query($GetCollection1);
+
+                        while($row2 = mysqli_fetch_array($qGetCollection1)){
+
+                        // $data ="<tr>";
+                        // $data.="<td><b>OR Total:</td>";
+                        $data.="<td><b>".$row2['totalCount']."</td>";
+                        // $data.="<td></td>";
+                        // $data.="<td></td>";
+                        // $data.="<td></td>";
+                        // $data.="<td></td>";
+                        // $data.="<td></td>";
+                        // $data.="<td></td>";
+                        // $data.="<td></td>";
+                        // $data.="<td></td>";
+                        // $data.="</tr>";
+                        // echo $data;
+                        }
+
+
+
+                        $GetReconnection2 = "SELECT client_name,
+                                                SUM(amount_r) as totalCount,
+                                                mat_name,
+                                                transaction_id,
+                                                payment_status,
+                                                client_id,
+                                                date_inserted as date_payed,
+                                                mawadi_consumer_info.consumer_name as cname
+                                        FROM cash_collection
+                                        INNER JOIN mawadi_consumer_info
+                                            ON mawadi_consumer_info.consumer_id = cash_collection.client_id
+                                        WHERE  exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') && payment_status = 'ODC'";
+                        $qGetReconnection2 = $con->query($GetReconnection2);
+                        while($row4 = mysqli_fetch_array($qGetReconnection2)){
+
+                          // $data ="<tr>";
+                          // $data.="<td><b>ODC Total:</td>";
+                          $data.="<td><b>".$row4['totalCount']."</td>";
+                          // $data.="<td><b>".$row4['totalCount']."</td>";
+                          // $data.="<td></td>";
+                          // $data.="<td></td>";
+                          // $data.="<td></td>";
+                          // $data.="</tr>";
+                          // echo $data;
+                        }
+                        // echo $data;
+
+
+                        $GetReconnection = "SELECT client_name,
+                                                SUM(amount_r) as totalCount,
+                                                mat_name,
+                                                transaction_id,
+                                                payment_status,
+                                                client_id,
+                                                date_inserted as date_payed
+                                        FROM cash_collection
+                                        WHERE  exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') && payment_status = 'OBI'";
+                        $qGetReconnection = $con->query($GetReconnection);
+                        while($row3 = mysqli_fetch_array($qGetReconnection)){
+
+                        // $data ="<tr>";
+                        // $data.="<td><b>OBI Total:</td>";
+                        // $data.="<td></td>";
+                        // $data.="<td></td>";
+                        // $data.="<td></td>";
+                        // $data.="<td></td>";
+                        // $data.="<td></td>";
+                        // $data.="<td></td>";
+                        $data.="<td><b>".$row3['totalCount']."</td>";
+                        // $data.="<td></td>";
+                        // $data.="<td></td>";
+                        // $data.="<td></td>";
+                        // $data.="<td></td>";
+                        // $data.="</tr>";
+                        // echo $data;
+                        }
+
+                        $GetCollection = "SELECT client_name,
+                                              SUM(amount_r) as totalCount,
+                                              transaction_id,
+                                              payment_status,
+                                              mat_name,
+                                              date_inserted as date_payed
+                                      FROM cash_collection
+                                      WHERE  exportme = 'Y' && STR_TO_DATE(date_inserted,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y') && payment_status = 'OBS'";
+                      $qGetCollection = $con->query($GetCollection);
+
+                      while($row2 = mysqli_fetch_array($qGetCollection)){
+
+                      // $data ="<tr>";
+                      // $data.="<td></td>";
+                      // $data.="<td>".$row2['client_name']."</td>";
+                      // $data.="<td>".$row2['mat_name']."</td>";
+                      $data.="<td>".$row2['totalCount'];
+                      $data.="<td>".$totalPenalty."</td>";
+                      $data.="<td></td>";
+                      // $data.="<td></td>";
+                      // $data.="<td>".$row2['date_payed']."</td>";
+                      $data.="</tr>";
+                      echo $data;
+                      }
                     }
                     ?>
                    <tbody>

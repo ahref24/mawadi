@@ -242,30 +242,60 @@ header('location:index.php');
                           $dateOR = date("m-d-Y");
                           
                           $GetCollection = "SELECT mawadi_transaction.*,
-                                                mawadi_consumer_info.consumer_name as cname,
-                                                mawadi_consumer_info.consumer_type as ctype2,
-                                                mawadi_transaction.id as tranid
-                                FROM mawadi_transaction
-                                INNER JOIN mawadi_consumer_info
-                                ON mawadi_consumer_info.consumer_id = mawadi_transaction.consumer_id
-                                WHERE STR_TO_DATE(new_reading_date,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y')
-                                ORDER BY mawadi_transaction.consume ASC";
-                              $qGetCollection = $con->query($GetCollection);
+                                            mawadi_consumer_info.consumer_name as cname,
+                                            mawadi_consumer_info.consumer_type as ctype2,
+                                            mawadi_transaction.id as tranid
+                            FROM mawadi_transaction
+                            INNER JOIN mawadi_consumer_info
+                            ON mawadi_consumer_info.consumer_id = mawadi_transaction.consumer_id
+                            WHERE STR_TO_DATE(new_reading_date,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y')
+                            ORDER BY mawadi_transaction.consume ASC";
+                          $qGetCollection = $con->query($GetCollection);
 
-                              while($row = mysqli_fetch_array($qGetCollection)){
+                          while($row = mysqli_fetch_array($qGetCollection)){
 
-                                $data ="<tr align=center><td>".$row['consumer_id']."</td>";		
-                                $data.="<td>".$row['cname']."</td>";						
-                                $data.="<td>".$row['ctype2']."</td>";						
-                                $data.="<td>".$row['prev_reading']."</td>";			
-                                $data.="<td>".$row['consumer_new_reading']."</td>";		
-                                $data.="<td>".$row['consume']."</td>";		
-                                $data.="<td>".$row['rates']."</td>";		
-                                $data.="<td>".$row['scdiscount']."</td>";		
-                                $data.="<td>".$row['ftdiscount']."</td>";		
-                                $data.="<td>100</td></tr>";		
-                              echo $data;
-                              }
+                            $data ="<tr align=center><td>".$row['consumer_id']."</td>";		
+                            $data.="<td>".$row['cname']."</td>";						
+                            $data.="<td>".$row['ctype2']."</td>";						
+                            $data.="<td>".$row['prev_reading']."</td>";			
+                            $data.="<td>".$row['consumer_new_reading']."</td>";		
+                            $data.="<td>".$row['consume']."</td>";		
+                            $data.="<td>".$row['rates']."</td>";		
+                            $data.="<td>".$row['scdiscount']."</td>";		
+                            $data.="<td>".$row['ftdiscount']."</td>";		
+                            $data.="<td>".$row['arrears']."</td></tr>";		
+                            echo $data;
+                          }
+                          $GetCollection2 = "SELECT mawadi_transaction.*,
+                                          mawadi_consumer_info.consumer_name as cname,
+                                          mawadi_consumer_info.consumer_type as ctype2,
+                                          mawadi_transaction.id as tranid,
+                                          SUM(mawadi_transaction.consume) as sumConsume,
+                                          SUM(mawadi_transaction.rates) as sumRates,
+                                          SUM(mawadi_transaction.scdiscount) as sumSd,
+                                          SUM(mawadi_transaction.ftdiscount) as sumFt,
+                                          SUM(mawadi_transaction.arrears) as sumArrears
+                          FROM mawadi_transaction
+                          INNER JOIN mawadi_consumer_info
+                          ON mawadi_consumer_info.consumer_id = mawadi_transaction.consumer_id
+                          WHERE STR_TO_DATE(new_reading_date,'%d-%m-%Y') between STR_TO_DATE('{$newFDate}','%d-%m-%Y') and STR_TO_DATE('{$newTDate}','%d-%m-%Y')
+                          ORDER BY mawadi_transaction.consume ASC";
+                        $qGetCollection2 = $con->query($GetCollection2);
+
+                        while($row = mysqli_fetch_array($qGetCollection2)){
+
+                          $data ="<tr align=center><td>TOTAL:</td>";		
+                          $data.="<td></td>";						
+                          $data.="<td></td>";						
+                          $data.="<td></td>";			
+                          $data.="<td></td>";		
+                          $data.="<td>".$row['sumConsume']."</td>";		
+                          $data.="<td>".$row['sumRates']."</td>";		
+                          $data.="<td>".$row['sumSd']."</td>";		
+                          $data.="<td>".$row['sumFt']."</td>";		
+                          $data.="<td>".$row['sumArrears']."</td></tr>";		
+                          echo $data;
+                        }
                       }
                   ?>
                    <tbody>

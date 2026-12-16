@@ -123,27 +123,9 @@ if(isset($_GET['action'])== 'conreg'){
             <br />
 
             <!-- sidebar menu -->
-            <div id="sidebar-menu" class="main_menu_side hidden-print main_menu">
-              <div class="menu_section">
-                <h3>General</h3>
-                <ul class="nav side-menu">
-                  <li><a><i class="fa fa-home"></i> Home <span class="fa fa-chevron-down"></span></a>
-                    <ul class="nav child_menu">
-                      <li><a href="othersegment.php">OTHER DEFERRED CREDITS</a></li>
-                      <li><a href="srindex.php">BILLING</a></li>
-                      <li><a href="show_disccash.php">RE-CONNECTION</a></li>
-                      <li><a href="client_history.php">CLIENT HISTORY</a></li>
-                    </ul>
-                  </li>
-                  <li><a><i class="fa fa-bar-chart"></i>Reports<span class="fa fa-chevron-down"></span></a>
-                    <ul class="nav child_menu">
-                      <li><a href="transaction_report_cash.php">Collection Summary</a></li>
-                    </ul>
-                  </li>
-                  
-                </ul>
-              </div>
-            </div>
+            <?php
+              include 'menucashier.php';
+            ?>
             <!-- /sidebar menu -->
 
             <!-- /menu footer buttons 
@@ -308,20 +290,27 @@ if(isset($_GET['action'])== 'conreg'){
                     <div class="clearfix"></div>
                   </div>
                   <div class="x_content">
-                    <form  method=get>
+                  <form  method=get>
                     <table id="datatable-buttons" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0" width="100%">
                       <thead>
                         <tr>
+                          <th>Reading Date</th>
                           <th>Consumer's ID</th>
+                          <th>Zone</th>
                           <th>Name</th>
-                          <th>Date Paid</th>
+                          <th>Type</th>
+                          <th>Previous Reading</th>
+                          <th>Latest Reading</th>
                           <th>Consumed</th>
-                          <th>Amount</th>
-                          <th>INS.BAL.</th>
+                          <th>Rates</th>
+                          <th>Arrears</th>
+                          <th>Extra Materials</th>
+                          <th>Initial Balance</th>
                           <th>SC Discount</th>
                           <th>FT Discount</th>
-                          <th>ARREARS</th>
-                          <th>Total Amount</th>
+                          <th>Penalty</th>
+                          <th>Amount</th>
+                          <th>After Due Date</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -329,54 +318,112 @@ if(isset($_GET['action'])== 'conreg'){
                           $Meter ="SELECT *,
                                           mawadi_consumer_info.consumer_name as cname,
                                           mawadi_consumer_info.consumer_type as ctype2,
+                                          mawadi_consumer_info.consumer_reader_id as czone,
+                                          mawadi_consumer_info.payment_mode as pay_mode,
                                           other_receivables.amount_r - 100 as otherRec,
-                                          mawadi_transaction.id as tranid
+                                          mawadi_consumer_info.isdisc as isSenior,
+                                          other_receivables.amount_r as otamm, 
+                                          other_receivables.exportme as expor, 
+                                          mawadi_transaction.id as tranid         
                           FROM mawadi_transaction
                           INNER JOIN mawadi_consumer_info
                           ON mawadi_consumer_info.consumer_id = mawadi_transaction.consumer_id
                           INNER JOIN other_receivables
                           ON other_receivables.client_id = mawadi_transaction.consumer_id
-                          WHERE tran_show='P'";
+                          WHERE tran_show='P'||tran_show='C'";
                           $qMeter = $con->query($Meter);
                           if($qMeter == TRUE){
                             while($row = mysqli_fetch_array($qMeter)){
-                             
+                              if(empty($row['consumer_new_reading'])){
+                                $prered = $row['consumer_id'];
+                                $updtZero = "UPDATE `mawadi_transaction` SET `tran_show` = 'Y' WHERE consumer_id = '{$prered}'";
+                                $qupdtZero = $con->query($updtZero);
+                              }else{
                                 $updateOtherReceivables = $row['otherRec'];
                                 $transactionID = $row['tranid'];
                                 $ConsumersID = $row['consumer_id'];
-                                $Parrears = $row['arrears']; 
-                                $pRates = $row['rates']; 
-                               $pIsDiscount = $row['scdiscount']; 
-                               $pIsFTDis = $row['ftdiscount']; 
-                               $pInsBal = $row['insbal']; 
-                               $Parrears = $row['arrears'];    
-                               $PDueDate = $row['due_date']; 
-                               $next5WD = date("F/d/Y", strtotime($PDueDate));
-                               $pTotalamountDue1 = $pRates - $pIsDiscount;
-                               $pTotalamountDue = $pTotalamountDue1 - $pIsFTDis + $Parrears + $pInsBal;
-                               $pTotalamountDue2 = $pTotalamountDue1 - $pIsFTDis;
-                               $penalty = $pTotalamountDue2*'.10';
-                               $tamountdueafterduedate = $penalty + $pTotalamountDue;
-                                
-                                  $data ="<tr align=center><td>".$row['consumer_id']."</td>";					
+                                $ConsumeRates = number_format((float)$row['rates'], 2, '.', '');
+                                $pIsDiscount = number_format((float)$row['scdiscount'], 2, '.', '');
+                                $pIsFtDiscount = number_format((float)$row['ftdiscount'], 2, '.', '');
+                                $pExMat = number_format((float)$row['extra_mat'], 2, '.', '');
+                                $pRatess = number_format((float)$row['rates'], 2, '.', '');
+                                $penalty = $ConsumeRates*'.10';
+                                $finalPenalty = number_format((float)$penalty, 2, '.', '');
+                                $allarr = $row['otamm'];
+                                $pexpor = $row['expor'];
+                                $pMode = $row['pay_mode'];
+                                $pPrevReadDate = $row['prev_reading_date'];
+                                $newprevDate = date("M j, Y", strtotime($pPrevReadDate));
+                                // $pTotalamountDue1 = $row['rates'] - (int)$row['scdiscount'];
+                                // $pTotalamountDue11 = $row['rates'] - (int)$row['ftdiscount'];
+
+                                if(($allarr <= 0)and($pexpor = 'Y')and($pMode = 'false')){
+                                   $newarr = "0";
+                                }
+                                else if (($allarr <= 100)and($pexpor = 'Y')and($pMode = 'false')){
+                                   $newarr = $allarr;
+                                }
+                                else if (($allarr >= 100)and($pexpor = 'Y')and($pMode = 'false')){
+                                   $newarr = "100";
+                                }
+                                $finalInsaBal = $newarr;
+                                $pTotalamountDue1 = $pIsFtDiscount + $pIsDiscount;
+                                $pTotalamountDue11 = (float)$row['arrears'] + (float)$finalInsaBal+$pRatess + $pExMat;
+                                $pTotalamountDue = $pTotalamountDue11 - $pTotalamountDue1;
+                                // $pTotalamountDue2 = $pTotalamountDue1 - $pIsFtDiscount;
+                                $tamountdueafterduedate = $penalty + $pTotalamountDue;
+                                if ( $updateOtherReceivables >= 0){ 
+                                  $data ="<tr align=center><td>".$newprevDate."</td>";					
+                                  $data.="<td>".$row['consumer_id']."</td>";            
+                                  $data.="<td>".$row['czone']."</td>";            
                                   $data.="<td>".$row['cname']."</td>";						
-                                  $data.="<td>".$row['printcashierdate']."</td>";				
+                                  $data.="<td>".$row['ctype2']."</td>";						
+                                  $data.="<td>".$row['prev_reading']."</td>";			
+                                  $data.="<td>".$row['consumer_new_reading']."</td>";		
                                   $data.="<td>".$row['consume']."</td>";		
-                                  $data.="<td>".$row['rates']."</td>";    
-                                  $data.="<td>".$row['insbal']."</td>";		
-                                  $data.="<td>".$row['scdiscount']."</td>";		
-                                  $data.="<td>".$row['ftdiscount']."</td>";		
-                                  $data.="<td>".$Parrears."</td>";    
-                                  $data.="<td>".$pTotalamountDue."</td>";		
+                                  $data.="<td>".$ConsumeRates."</td>";		
+                                  $data.="<td>".number_format((float)$row['arrears'], 2, '.', '')."</td>";		
+                                  $data.="<td>".number_format((float)$row['extra_mat'], 2, '.', '')."</td>";		
+                                  $data.="<td>".number_format((float)$finalInsaBal, 2, '.', '')."</td>";		
+                                  $data.="<td>".$pIsDiscount."</td>";		
+                                  $data.="<td>".$pIsFtDiscount."</td>";		
+                                  $data.="<td>".$finalPenalty."</td>";		
+                                  $data.="<td>".number_format((float)$pTotalamountDue, 2, '.', '')."</td>";		
+                                  $data.="<td>".number_format((float)$tamountdueafterduedate, 2, '.', '')."</td>";		
                                   $data.="</tr>
+                                  <input type=text name=consumerId".$transactionID." id=consumerId".$transactionID." value=".$ConsumersID." style='display: none;'>
+                                  
                                   ";
                                   echo $data;
-
+                                } else{ 
+                                  $data ="<tr align=center><td>".$newprevDate."</td>";					
+                                  $data.="<td>".$row['consumer_id']."</td>";            
+                                  $data.="<td>".$row['czone']."</td>";            
+                                  $data.="<td>".$row['cname']."</td>";						
+                                  $data.="<td>".$row['ctype2']."</td>";						
+                                  $data.="<td>".$row['prev_reading']."</td>";			
+                                  $data.="<td>".$row['consumer_new_reading']."</td>";		
+                                  $data.="<td>".$row['consume']."</td>";		
+                                  $data.="<td>".$ConsumeRates."</td>";	
+                                  $data.="<td>".number_format((float)$row['arrears'], 2, '.', '')."</td>";
+                                  $data.="<td>".number_format((float)$row['extra_mat'], 2, '.', '')."</td>";		
+                                  $data.="<td>".number_format((float)$finalInsaBal, 2, '.', '')."</td>";		
+                                  $data.="<td>".$pIsDiscount."</td>";		
+                                  $data.="<td>".$pIsFtDiscount."</td>";		
+                                  $data.="<td>".$finalPenalty."</td>";		
+                                  $data.="<td>".number_format((float)$pTotalamountDue, 2, '.', '')."</td>";		
+                                  $data.="<td>".number_format((float)$tamountdueafterduedate, 2, '.', '')."</td>";		
+                                  $data.="</tr>
+                                  <input type=text name=consumerId".$transactionID." id=consumerId".$transactionID." value=".$ConsumersID." style='display: none;'>
+                                  
+                                  ";
+                                  echo $data;
+                                }
 
 
                               }
                             }
-
+                          }
                         ?>
                       </tbody>
                     </table>

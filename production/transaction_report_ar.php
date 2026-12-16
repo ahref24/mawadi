@@ -261,10 +261,10 @@ header('location:index.php');
                         while($row = mysqli_fetch_array($qGetCollection)){
 
                           $pGetConsum = $row['consume']; 
-                          $pRates = $row['rates']; 
-                          $pIsDiscount = $row['scdiscount']; 
-                          $pIsFTDis = $row['ftdiscount']; 
-                          $Parrears = $row['arrears']; 
+                          $pRates = (float)$row['rates']; 
+                          $pIsDiscount = (float)$row['scdiscount']; 
+                          $pIsFTDis = (float)$row['ftdiscount']; 
+                          $Parrears = (float)$row['arrears']; 
                           $pTotalamountDue1 = $pRates - $pIsDiscount;
                           $pTotalamountDue = $pTotalamountDue1 - $pIsFTDis + $Parrears;
                           $pTotalamountDue2 = $pTotalamountDue1 - $pIsFTDis;
