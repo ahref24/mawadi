@@ -104,7 +104,10 @@ The cycle state machine follows the legacy `tran_show` codes:
 
 - **Readings** (`/readings`) — administrator-only meter-entry workspace with
   previous reading, live tariff preview, editable reading/due dates and optional
-  manual rate. Capturing a reading locks the current row as `NP`, snapshots the
+  manual rate. Each row saves individually, or use **Save entered readings** to
+  capture every row on the page that has a present reading typed in — blank rows
+  are skipped and any row that fails (e.g. present below previous) is reported by
+  account without blocking the rest. Capturing a reading locks the current row as `NP`, snapshots the
   tariff/discount values and creates the next `Y` cycle carrying the unpaid
   balance. Consumers with duplicate open cycles are blocked until reconciled.
 - **Billing** (`/billing`) — administrator-only review of `NP` readings and

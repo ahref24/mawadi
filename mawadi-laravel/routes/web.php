@@ -85,6 +85,7 @@ Route::middleware(['auth', 'role:AD'])->group(function () {
     Route::get('/imports/template/{type}', [ImportController::class, 'template'])->name('imports.template');
 
     Route::get('/readings', [ReadingController::class, 'index'])->name('readings.index');
+    Route::post('/readings/save-entered', [ReadingController::class, 'storeEntered'])->name('readings.save-entered');
     Route::patch('/readings/{billing}', [ReadingController::class, 'store'])->name('readings.store');
     Route::post('/readings/{billing}/preview', [ReadingController::class, 'preview'])->name('readings.preview');
 

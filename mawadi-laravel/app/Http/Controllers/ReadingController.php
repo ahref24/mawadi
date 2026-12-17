@@ -90,6 +90,62 @@ class ReadingController extends Controller
         return back()->with('success', "Reading for {$billing->account_no} captured.");
     }
 
+    /**
+     * Save every reading that has a present reading entered on the page.
+     * Rows without an entered present reading are never sent by the client;
+     * each submitted row is captured independently so one invalid reading
+     * (lower than previous, duplicate open cycle, ...) does not block the rest.
+     */
+    public function storeEntered(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'readings' => ['required', 'array', 'min:1'],
+            'readings.*.billing_id' => ['required', 'integer', 'exists:billings,id'],
+            'readings.*.new_reading' => ['required', 'numeric', 'min:0', 'max:999999'],
+            'readings.*.reading_date' => ['required', 'date'],
+            'readings.*.due_date' => ['nullable', 'date'],
+            'readings.*.manual_rate' => ['nullable', 'numeric', 'min:0', 'max:999999'],
+        ]);
+
+        $items = collect($data['readings'])
+            ->filter(fn (array $item) => trim((string) ($item['new_reading'] ?? '')) !== '')
+            ->unique(fn (array $item) => (int) $item['billing_id'])
+            ->values();
+
+        if ($items->isEmpty()) {
+            return back()->with('error', 'No present readings were entered. Type a present reading first, then save.');
+        }
+
+        $saved = 0;
+        $failures = [];
+
+        foreach ($items as $item) {
+            $billing = Billing::query()->with('consumer')->findOrFail($item['billing_id']);
+            $label = $billing->account_no ?: ('#'.$billing->id);
+
+            try {
+                $this->readings->capture($billing, [
+                    'new_reading' => $item['new_reading'],
+                    'reading_date' => $item['reading_date'],
+                    'due_date' => $item['due_date'] ?? null,
+                    'manual_rate' => $item['manual_rate'] ?? null,
+                ], $request->user());
+
+                $saved++;
+            } catch (BillingRuleException $exception) {
+                $failures[] = "{$label}: {$exception->getMessage()}";
+            }
+        }
+
+        $savedText = "Saved {$saved} reading(s).";
+
+        if ($failures !== []) {
+            return back()->with('error', $savedText.' Not saved — '.implode(' ', $failures));
+        }
+
+        return back()->with('success', $savedText);
+    }
+
     public function preview(CaptureReadingRequest $request, Billing $billing): JsonResponse
     {
         if ($billing->status !== Billing::STATUS_OPEN || $billing->consumer === null) {

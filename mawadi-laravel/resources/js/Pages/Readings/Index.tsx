@@ -4,8 +4,8 @@ import InputError from '@/Components/InputError';
 import Pagination from '@/Components/Pagination';
 import AppLayout from '@/Layouts/AppLayout';
 import { PageProps, Paginator } from '@/types';
-import { Head, Link, useForm } from '@inertiajs/react';
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
+import { useEffect, useMemo, useState } from 'react';
 
 type ReadingRow = {
     id: number;
@@ -59,6 +59,26 @@ const peso = new Intl.NumberFormat('en-PH', {
     maximumFractionDigits: 2,
 });
 
+type ReadingEntry = {
+    new_reading: string;
+    reading_date: string;
+    due_date: string;
+    manual_rate: string;
+};
+
+function defaultEntry(): ReadingEntry {
+    const today = new Date();
+    const due = new Date();
+    due.setDate(due.getDate() + 10);
+
+    return {
+        new_reading: '',
+        reading_date: dateInput(today),
+        due_date: dateInput(due),
+        manual_rate: '',
+    };
+}
+
 function dateInput(date: Date): string {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -82,6 +102,75 @@ export default function ReadingsIndex({
     zones: string[];
     summary: Summary;
 }) {
+    const [entries, setEntries] = useState<Record<number, ReadingEntry>>(() =>
+        Object.fromEntries(billings.data.map((row) => [row.id, defaultEntry()])),
+    );
+    const [bulkSaving, setBulkSaving] = useState(false);
+
+    const pageKey = billings.data.map((row) => row.id).join(',');
+
+    useEffect(() => {
+        setEntries((previous) =>
+            Object.fromEntries(
+                billings.data.map((row) => [
+                    row.id,
+                    previous[row.id] ?? defaultEntry(),
+                ]),
+            ),
+        );
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pageKey]);
+
+    const updateEntry = (id: number, patch: Partial<ReadingEntry>) => {
+        setEntries((previous) => ({
+            ...previous,
+            [id]: { ...(previous[id] ?? defaultEntry()), ...patch },
+        }));
+    };
+
+    const enteredRows =
+        status === 'Y'
+            ? billings.data.filter(
+                  (row) => (entries[row.id]?.new_reading ?? '').trim() !== '',
+              )
+            : [];
+
+    const saveEntered = () => {
+        if (enteredRows.length === 0 || bulkSaving) {
+            return;
+        }
+
+        if (
+            !window.confirm(
+                `Save the present reading for ${enteredRows.length} consumer(s) on this page?\nRows without a present reading are skipped.`,
+            )
+        ) {
+            return;
+        }
+
+        setBulkSaving(true);
+        router.post(
+            '/readings/save-entered',
+            {
+                readings: enteredRows.map((row) => {
+                    const entry = entries[row.id] ?? defaultEntry();
+
+                    return {
+                        billing_id: row.id,
+                        new_reading: entry.new_reading,
+                        reading_date: entry.reading_date,
+                        due_date: entry.due_date || null,
+                        manual_rate: entry.manual_rate || null,
+                    };
+                }),
+            },
+            {
+                preserveScroll: true,
+                onFinish: () => setBulkSaving(false),
+            },
+        );
+    };
+
     return (
         <AppLayout
             header={
@@ -181,6 +270,30 @@ export default function ReadingsIndex({
                     </form>
                 </div>
 
+                {status === 'Y' && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-sky-50/60 px-5 py-3">
+                        <p className="text-sm text-slate-600">
+                            Present readings entered on this page:{' '}
+                            <b className="text-slate-900">
+                                {enteredRows.length}
+                            </b>{' '}
+                            <span className="text-slate-400">
+                                (rows without a present reading are skipped)
+                            </span>
+                        </p>
+                        <button
+                            type="button"
+                            onClick={saveEntered}
+                            disabled={enteredRows.length === 0 || bulkSaving}
+                            className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            {bulkSaving
+                                ? 'Saving readings…'
+                                : `Save entered readings${enteredRows.length > 0 ? ` (${enteredRows.length})` : ''}`}
+                        </button>
+                    </div>
+                )}
+
                 <div className="overflow-x-auto">
                     <table className="min-w-full divide-y divide-slate-200 text-sm">
                         <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -218,6 +331,13 @@ export default function ReadingsIndex({
                                       <ReadingEntryRow
                                           key={row.id}
                                           row={row}
+                                          entry={
+                                              entries[row.id] ??
+                                              defaultEntry()
+                                          }
+                                          onChange={(patch) =>
+                                              updateEntry(row.id, patch)
+                                          }
                                       />
                                   ))
                                 : billings.data.map((row) => (
@@ -246,18 +366,21 @@ export default function ReadingsIndex({
     );
 }
 
-function ReadingEntryRow({ row }: { row: ReadingRow }) {
-    const today = new Date();
-    const due = new Date();
-    due.setDate(due.getDate() + 10);
+function ReadingEntryRow({
+    row,
+    entry: data,
+    onChange,
+}: {
+    row: ReadingRow;
+    entry: ReadingEntry;
+    onChange: (patch: Partial<ReadingEntry>) => void;
+}) {
+    const [processing, setProcessing] = useState(false);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [recentlySuccessful, setRecentlySuccessful] = useState(false);
 
-    const { data, setData, patch, processing, errors, recentlySuccessful } =
-        useForm({
-            new_reading: '',
-            reading_date: dateInput(today),
-            due_date: dateInput(due),
-            manual_rate: '',
-        });
+    const setData = (field: keyof ReadingEntry, value: string) =>
+        onChange({ [field]: value } as Partial<ReadingEntry>);
 
     const [preview, setPreview] = useState<Preview | null>(null);
     const [previewError, setPreviewError] = useState('');
@@ -332,13 +455,33 @@ function ReadingEntryRow({ row }: { row: ReadingRow }) {
         };
     }, [data, manualRateRequired, previous, row.id]);
 
-    const save = (event: FormEvent) => {
-        event.preventDefault();
-        patch(`/readings/${row.id}`, { preserveScroll: true });
+    const save = () => {
+        setProcessing(true);
+        setErrors({});
+        router.patch(`/readings/${row.id}`, data, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setRecentlySuccessful(true);
+                window.setTimeout(() => setRecentlySuccessful(false), 2000);
+            },
+            onError: (validationErrors) =>
+                setErrors(validationErrors as Record<string, string>),
+            onFinish: () => setProcessing(false),
+        });
     };
 
+    const hasPresentReading = data.new_reading.trim() !== '';
+
     return (
-        <tr className={recentlySuccessful ? 'bg-emerald-50/50' : undefined}>
+        <tr
+            className={
+                recentlySuccessful
+                    ? 'bg-emerald-50/50'
+                    : hasPresentReading
+                      ? 'bg-sky-50/50'
+                      : undefined
+            }
+        >
             <td className="px-4 py-3 align-top">
                 <p className="font-medium text-slate-900">{row.account_no}</p>
                 <p className="text-xs text-slate-500">{row.consumer_name}</p>
@@ -365,7 +508,11 @@ function ReadingEntryRow({ row }: { row: ReadingRow }) {
                     onChange={(event) =>
                         setData('new_reading', event.target.value)
                     }
-                    className="w-28 rounded-md border-gray-300 text-sm shadow-sm focus:border-sky-500 focus:ring-sky-500"
+                    className={`w-28 rounded-md text-sm shadow-sm focus:border-sky-500 focus:ring-sky-500 ${
+                        hasPresentReading
+                            ? 'border-emerald-400 bg-emerald-50/50'
+                            : 'border-gray-300'
+                    }`}
                     placeholder="Present"
                 />
                 <InputError message={errors.new_reading} className="mt-1" />
